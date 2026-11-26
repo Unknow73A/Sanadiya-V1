@@ -262,30 +262,49 @@ var DATA={"sira":[{"k":"adam","fr":"Adam","ar":"آدم","p":["Premier homme et p
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 const TZR=[
  [/(Seigneur|Allah|Il)[^.;!?]{0,60}\bdescend(ra|ent)?\b/i, 'Si « descendre » est dit d’Allah, ce n’est pas un déplacement : Allah n’est pas dans un lieu, n’a pas de direction et ne change pas. Les savants l’expliquent par la descente de Sa miséricorde et de Son ordre, ou en confient le sens à Allah sans Le comparer.'],
- [/\bS(?:a|es|on) (?:face|Face|main|Main|mains|Mains|doigts?|Doigts?|pied|Pied|jambe|Jambe|voix|Voix|œil|Œil|yeux|Yeux)\b|(?:main|mains|doigts?|face|visage|pied|jambe|yeux)\s+d.Allah/, 'Si « main », « doigts », « face », « pied », « yeux » ou « voix » sont dits d’Allah, ce ne sont pas des membres : Allah n’a ni corps ni parties. Les savants les expliquent par Sa puissance, Sa science ou Son agrément, ou en confient le sens à Allah sans Le comparer.'],
- [/(Allah|Seigneur|Il)[^.;!?]{0,50}(se met en colère|est en colère|s.irrite|se réjouit|se réjouira|\brit\b|\brira\b|s.étonne|se courrouce|déteste\b|\bhait\b)|colère d.Allah|joie d.Allah|rire d.Allah/i, 'Si « colère », « joie », « rire », « étonnement » ou « détester » sont dits d’Allah, Allah n’est atteint d’aucune émotion ni d’aucun changement. Cela s’explique par Sa volonté de punir ou de récompenser, ou par Son agrément.'],
- [/(Allah|Seigneur|Dieu)[^.;!?]{0,40}(est dans le ciel|est au ciel|est au-dessus|au-dessus de Son Trône|sur Son Trône|est établi)|Celui qui est dans le ciel|Allah est (dans|au)\b/i, 'Allah n’est ni dans le ciel, ni sur le Trône, ni dans aucun lieu ou direction. « Au-dessus » exprime Sa grandeur et Son élévation en rang. Le Trône est une création d’Allah.']
+ [/\bS(?:a|es|on) (?:face|Face|main|Main|mains|Mains|doigts?|Doigts?|pied|Pied|jambe|Jambe|voix|Voix|œil|Œil|yeux|Yeux|droite|Droite|gauche|Gauche|visage|Visage|paume|Paume)\b|\bSes deux (?:mains|Mains|yeux)\b|(?:main|mains|doigts?|face|visage|pied|jambe|yeux)\s+d.Allah/, 'Si « main », « doigts », « face », « visage », « pied », « yeux » ou « voix » sont dits d’Allah, ce ne sont pas des membres : Allah n’a ni corps ni parties. Les savants les expliquent par Sa puissance, Sa science ou Son agrément, ou en confient le sens à Allah sans Le comparer.'],
+ [/(Allah|Seigneur|Il)[^.;!?]{0,50}(se met en colère|est en colère|s.irrite|se réjouit|se réjouira|(?<![A-Za-zÀ-ÿ])rit(?![A-Za-zÀ-ÿ])|(?<![A-Za-zÀ-ÿ])rira(?![A-Za-zÀ-ÿ])|s.étonne|se courrouce|déteste(?![A-Za-zÀ-ÿ])|(?<![A-Za-zÀ-ÿ])hait(?![A-Za-zÀ-ÿ]))|(?:Allah|Seigneur|Dieu)[^.;!?]{0,50}(?:sourit|sourira|a souri|est jaloux|plus de jalousie|se lasse|se moque)|Il a honte de|colère d.Allah|joie d.Allah|rire d.Allah/i, 'Si « colère », « joie », « rire », « sourire », « jalousie », « pudeur », « lassitude », « étonnement » ou « détester » sont dits d’Allah, Allah n’est atteint d’aucune émotion ni d’aucun changement. Cela s’explique par Sa volonté de punir ou de récompenser, ou par Son agrément.'],
+ [/(Allah|Seigneur|Dieu)[^.;!?]{0,40}(est dans le ciel|est au ciel|est au-dessus|au-dessus de Son Trône|sur Son Trône|est établi)|Celui qui est dans le ciel|Allah est (dans|au)\b/i, 'Allah n’est ni dans le ciel, ni sur le Trône, ni dans aucun lieu ou direction. « Au-dessus » exprime Sa grandeur et Son élévation en rang. Le Trône est une création d’Allah.'],
+ [/(?:Allah|Seigneur|Dieu)[^.;!?]{0,50}(?:s.approche|se rapproche|se déplace)|\bJe Me rapproche\b|\bJe viens à lui en courant\b/i, 'Si « s’approcher », « venir » ou « courir » sont dits d’Allah, ce n’est ni un déplacement ni un rapprochement dans un lieu : Allah n’est pas dans un lieu. Cela exprime Sa proximité par Son secours, Sa grâce et Sa récompense envers celui qui Lui obéit, ou on en confie le sens à Allah sans Le comparer.']
 ];
+function isDv(s,i){let b=s.slice(Math.max(0,i-160),i).replace(/qu(?:’|&#39;|')Allah[^.;!?]{0,25}(?:agrée|satisf\w+|bénisse|fasse miséricorde)|(?:’|&#39;|')Allah[^.;!?]{0,12}\(ﷺ\)/g,'').replace(/(?:Messager|Envoyé|Prophète|serviteur|voie|Livre|religion|Parole|Maison|nom|par|pour)\s+d(?:e |’|&#39;|')\s*Allah/g,'Messager');const d=Math.max(b.lastIndexOf('Allah'),b.lastIndexOf('Seigneur'),b.lastIndexOf('Dieu'));const p=Math.max(b.lastIndexOf('Messager'),b.lastIndexOf('Prophète'),b.lastIndexOf('ﷺ'),b.lastIndexOf('Muhammad'));return d>=0&&d>p;}
+const BAD=/(?:^|[^A-Za-zÀ-ÿ])(?:il|elle|ils|elles|qui|oiseaux|âmes|esprits|anges|gens|homme|femme|personne|serviteur|jeûneur|croyants?|eau|pluie)(?![A-Za-zÀ-ÿ])/;
+function subjOK(a){const m=[...a.matchAll(/Allah|Seigneur|Dieu|(?<![A-Za-zÀ-ÿ])Il(?![A-Za-zÀ-ÿ])/g)];if(!m.length)return false;const l=m[m.length-1];return !BAD.test(a.slice(l.index+l[0].length));}
+function aw(ar){return '<span class="arw" lang="ar">'+ar+'</span>';}
+function awS(re,ar){return [re,(m,o,s)=>(typeof o==='number'&&/^(?:|[^]*[.!?«»“”"‘:]\s*)$/.test(s.slice(Math.max(0,o-4),o))&&!isDv(s,o))?m:aw(ar)];}
+function awV(re,ar){return [re,(m,a,o,s)=>((/^Il(?![A-Za-zÀ-ÿ])/.test(a)&&!isDv(s,o))||/ﷺ|Messager|Prophète/.test(a)||!subjOK(a))?m:a+aw(ar)];}
 const AW=[
- [/((?:Seigneur|Allah|Il)[^.;!?]{0,60}?)\bdescend(ra|ent)?\b/g,(m,a)=>/Isa|Maryam|ange|Jésus|Jibril/.test(m)?m:a+'<span class="arw" lang="ar">يَنْزِلُ</span>'],
- [/\bSes (?:mains|Mains)\b/g,'<span class="arw" lang="ar">يَدَيْهِ</span>'],
- [/\bSa (?:main|Main)\b/g,'<span class="arw" lang="ar">يَدُهُ</span>'],
- [/\bSa (?:face|Face)\b/g,'<span class="arw" lang="ar">وَجْهُهُ</span>'],
- [/\bSes (?:doigts|Doigts)\b/g,'<span class="arw" lang="ar">أَصَابِعُهُ</span>'],
- [/\bSes (?:yeux|Yeux)\b/g,'<span class="arw" lang="ar">عَيْنَيْهِ</span>'],
- [/\bSa (?:paume|Paume)\b/g,'<span class="arw" lang="ar">كَفُّهُ</span>'],
- [/\bSa (?:jambe|Jambe)\b/g,'<span class="arw" lang="ar">سَاقُهُ</span>'],
- [/\bSon (?:pied|Pied)\b/g,'<span class="arw" lang="ar">قَدَمُهُ</span>'],
- [/\bSa (?:voix|Voix)\b/g,'<span class="arw" lang="ar">صَوْتُهُ</span>'],
- [/(main|mains) d(?:’|&#39;)Allah/g,'<span class="arw" lang="ar">يَدُ اللَّهِ</span>'],
- [/(face|visage) d(?:’|&#39;)Allah/g,'<span class="arw" lang="ar">وَجْهُ اللَّهِ</span>'],
- [/colère d(?:’|&#39;)Allah/g,'<span class="arw" lang="ar">غَضَبُ اللَّهِ</span>'],
- [/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)se met en colère/g,'$1<span class="arw" lang="ar">يَغْضَبُ</span>'],
- [/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)\b(?:déteste|hait)\b/g,'$1<span class="arw" lang="ar">يَكْرَهُ</span>'],
- [/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)se réjouit(?:ra)?\b/g,'$1<span class="arw" lang="ar">يَفْرَحُ</span>'],
- [/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)\brit\b/g,'$1<span class="arw" lang="ar">يَضْحَكُ</span>']
+ awS(/\bSa main droite\b|\bSa droite\b/g,'يَمِينُهُ'),
+ awS(/\bSa gauche\b/g,'شِمَالُهُ'),
+ awS(/\bSes deux (?:mains|Mains)\b/g,'يَدَيْهِ'),
+ awS(/\bSon (?:visage|Visage)\b/g,'وَجْهُهُ'),
+ [/((?:Seigneur|Allah|Il)[^.;!?]{0,60}?)\bdescend(ra|ent)?\b/g,(m,a,b,o,s)=>(/Isa|Maryam|ange|Jésus|Jibril|ﷺ|Messager|Prophète/.test(m)||(/^Il(?![A-Za-zÀ-ÿ])/.test(a)&&!isDv(s,o))||!subjOK(a))?m:a+aw('يَنْزِلُ')],
+ awS(/\bSes (?:mains|Mains)\b/g,'يَدَيْهِ'),
+ awS(/\bSa (?:main|Main)\b/g,'يَدُهُ'),
+ awS(/\bSa (?:face|Face)\b/g,'وَجْهُهُ'),
+ awS(/\bSes (?:doigts|Doigts)\b/g,'أَصَابِعُهُ'),
+ awS(/\bSes (?:yeux|Yeux)\b/g,'عَيْنَيْهِ'),
+ awS(/\bSa (?:paume|Paume)\b/g,'كَفُّهُ'),
+ awS(/\bSa (?:jambe|Jambe)\b/g,'سَاقُهُ'),
+ awS(/\bSon (?:pied|Pied)\b/g,'قَدَمُهُ'),
+ awS(/\bSa (?:voix|Voix)\b/g,'صَوْتُهُ'),
+ [/(main|mains) d(?:’|&#39;)Allah/g,aw('يَدُ اللَّهِ')],
+ [/(face|visage) d(?:’|&#39;)Allah/g,aw('وَجْهُ اللَّهِ')],
+ [/colère d(?:’|&#39;)Allah/g,aw('غَضَبُ اللَّهِ')],
+ awV(/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)se met en colère/g,'يَغْضَبُ'),
+ awV(/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)(?<![A-Za-zÀ-ÿ])(?:déteste|hait)(?![A-Za-zÀ-ÿ])/g,'يَكْرَهُ'),
+ awV(/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)se réjouit(?:ra)?(?![A-Za-zÀ-ÿ])/g,'يَفْرَحُ'),
+ awV(/((?:Allah|Seigneur|Il)[^.;!?]{0,50}?)(?<![A-Za-zÀ-ÿ])(?:rit|rira|rie)(?![A-Za-zÀ-ÿ])/g,'يَضْحَكُ'),
+ awV(/((?:Allah|Seigneur|Dieu)[^.;!?]{0,50}?)(?<![A-Za-zÀ-ÿ])(?:sourit|sourira|sourie|a souri)(?![A-Za-zÀ-ÿ])/g,'يَضْحَكُ'),
+ awV(/((?:Allah|Seigneur|Dieu|Il)[^.;!?]{0,50}?)\ba honte\b/g,'يَسْتَحْيِي'),
+ awV(/((?:Allah|Seigneur|Dieu)[^.;!?]{0,50}?)\best jaloux\b/g,'يَغَارُ'),
+ awV(/((?:Allah|Seigneur|Dieu)[^.;!?]{0,40}?\bplus de )jalousie\b/g,'غَيْرَةٍ'),
+ awV(/((?:Allah|Seigneur|Dieu)[^.;!?]{0,25}?\bne )se lasse\b/g,'يَمَلُّ'),
+ awV(/((?:Allah|Seigneur|Dieu)[^.;!?]{0,50}?)\bs(?:’|&#39;)approche\b/g,'يَدْنُو'),
+ [/\bJe Me rapproche\b/g,aw('أَتَقَرَّبُ')],
+ [/\bJe viens à lui en courant\b/g,aw('أَتَيْتُهُ هَرْوَلَةً')]
 ];
-function attrHtml(x, h){ if (!TZR.slice(0,3).some(r => r[0].test(x.fr || ''))) return h; let o = h; AW.forEach(a => { o = o.replace(a[0], a[1]); }); return o; }
+function attrHtml(x, h){ if (!TZR.some(r => r[0].test(x.fr || ''))) return h; let o = h; AW.forEach(a => { o = o.replace(a[0], a[1]); }); return o; }
 function tz(x){
   const t = (x.fr || '') + ' ' + (x.en || ''); const hit = TZR.filter(r => r[0].test(x.fr || ''));
   if (!hit.length) return '';
