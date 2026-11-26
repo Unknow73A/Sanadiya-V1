@@ -3194,7 +3194,7 @@ var GLOSS=[
  ["janaza","janaza|dženaza|dženaze|dženazi","Prière funéraire et rites liés au défunt : toilette, linceul, prière, enterrement.","Dženaza-namaz i obredi vezani za umrlog: pranje, zavijanje u ćefin, namaz, ukop."],
  ["takbir","takbir|tekbir\\w*","Dire « Allahu akbar » : Allah est infiniment grand.","Izgovoriti »Allahu ekber«: Allah je neizmjerno velik."],
  ["sujud","sujud|sedžda|sedždu|sedždi|sedždom","Prosternation de la prière : front, nez, mains, genoux et orteils touchent le sol.","Sedžda: čelo, nos, dlanovi, koljena i prsti dodiruju tlo."],
- ["tashahhud","tashahhud|tešehhud\\w*","Position assise de la prière où l'on récite l'attestation de foi.","Sjedenje u namazu u kojem se uči šehadet."],
+ ["tashahhud","tashahhud|tachahhud|tešehhud\\w*","Position assise de la prière où l'on récite l'attestation de foi.","Sjedenje u namazu u kojem se uči šehadet."],
  ["sidr","sidr\\w*","Le jujubier : ses feuilles broyées servent à laver le défunt.","Zizifus (sidr): njegovi sitni listovi koriste se pri pranju umrlog."],
  ["waqf","waqf|vakuf\\w*","Bien immobilisé : on garde le fonds et on consacre le produit à une œuvre bénéfique.","Zadržana imovina: glavnica ostaje, a prihod se daje u dobre svrhe."],
  ["luqata","luqata|luqta|lukata","Objet perdu et trouvé : on doit le faire connaître pendant un an avant d'en disposer selon les règles.","Nađena izgubljena stvar: treba je oglašavati godinu dana prije nego se postupi prema propisima."],
@@ -3322,26 +3322,67 @@ var GLOSS=[
  ["musnad", "Musnad|Musned\\w*", "Musnad : recueil de hadiths classés par Compagnon rapporteur, comme le Musnad de l'imam Ahmad ; le degré de chaque hadith est à vérifier.", "Musned: zbirka hadisa poredanih po ashabu koji ih prenosi, kao Musned imama Ahmeda; stepen svakog hadisa treba provjeriti."],
  ["muwatta", "Muwatta['’]?|Muvetta['’]?", "Al-Muwatta' : recueil de l'imam Malik (m. 179 H), l'un des plus anciens ; il réunit des hadiths, des avis des Compagnons et la pratique des gens de Médine.", "El-Muvetta': zbirka imama Malika (u. 179. h.), jedna od najstarijih; sadrži hadise, stavove ashaba i praksu stanovnika Medine."],
  ["degre", "degrés? d['’]authenticité|degré à confirmer|stepen treba potvrditi|stepen vjerodostojnosti", "Degré d'authenticité : jugement des spécialistes du hadith sur sa fiabilité : sahih (authentique), hasan (bon), da'if (faible)… « Degré à confirmer » veut dire que l'application n'a pas encore vérifié ce jugement dans une source fiable : il est à faire vérifier par un imam ou un spécialiste.", "Stepen vjerodostojnosti: ocjena stručnjaka za hadis o njegovoj pouzdanosti: sahih (vjerodostojan), hasen (dobar), daif (slab)… »Stepen treba potvrditi« znači da aplikacija tu ocjenu još nije provjerila u pouzdanom izvoru: treba je provjeriti kod imama ili stručnjaka."],
- ["mixtes", "Sources mixtes|Mješoviti izvori", "Sources mixtes : le texte s'appuie sur plusieurs références (verset du Coran, recueils différents, versions proches d'un même hadith). Le degré exact de chaque hadith reste à confirmer par un spécialiste.", "Mješoviti izvori: tekst se oslanja na više referenci (ajet Kur'ana, različite zbirke, bliske verzije istog hadisa). Tačan stepen svakog hadisa treba potvrditi stručnjak."]
+ ["mixtes", "Sources mixtes|Mješoviti izvori", "Sources mixtes : le texte s'appuie sur plusieurs références (verset du Coran, recueils différents, versions proches d'un même hadith). Le degré exact de chaque hadith reste à confirmer par un spécialiste.", "Mješoviti izvori: tekst se oslanja na više referenci (ajet Kur'ana, različite zbirke, bliske verzije istog hadisa). Tačan stepen svakog hadisa treba potvrditi stručnjak."],
+ ["ramadan", "ramadan|ramazan\\w*", "Neuvième mois du calendrier de l'hégire, mois du jeûne obligatoire.", "Deveti mjesec hidžretskog kalendara, mjesec obaveznog posta."],
+ ["suhur", "suhur|sahur|sehur\\w*", "Repas pris avant l'aube pour se préparer au jeûne. C'est une sunna : « Prenez le suhûr, car il y a une bénédiction dans le suhûr » (Boukhârî et Mouslim).", "Obrok prije zore za post (sehur). Sunnet je: »Sehurite, jer u sehuru ima berićeta« (Buhari i Muslim)."],
+ ["iftar", "iftar\\w*", "Rupture du jeûne, au coucher du soleil.", "Prekidanje posta, iftar, pri zalasku sunca."],
+ ["fitr", "fitr|fitra?", "Rupture du jeûne. La zakât al-fitr est l'aumône de fin de Ramadan, donnée avant la prière de l'Aïd.", "Prekid posta. Sadekatu-l-fitr je milostinja na kraju ramazana, daje se prije bajram-namaza."],
+ ["fatiha", "fatiha", "Al-Fâtiha (« l'Ouverture ») : première sourate du Coran, récitée dans chaque rak'a de la prière.", "El-Fatiha (»Otvarajuća«): prva sura Kur'ana, uči se u svakom rekatu namaza."],
+ ["rakaa", "raka['’]?at|rak['’]?a|rakat|rekat\\w*", "Unité de la prière : station debout, inclinaison (rukû'), puis deux prosternations (sujûd).", "Jedinica namaza: stajanje, naklon (ruku') i dva sedžda."],
+ ["adhan", "adhan|ezan\\w*", "Appel à la prière, lancé pour annoncer l'entrée de l'heure de la prière.", "Poziv na namaz, uči se da se objavi nastup vremena namaza."],
+ ["iqama", "iqama|ikamet\\w*", "Second appel, prononcé juste avant de commencer la prière en groupe.", "Drugi poziv, uči se neposredno prije početka zajedničkog namaza (ikamet)."],
+ ["ruku", "ruku['’]?", "Inclinaison dans la prière : mains sur les genoux, dos droit.", "Naklon u namazu: ruke na koljenima, leđa ravna."],
+ ["qiyam", "qiyam|kijam\\w*", "Station debout dans la prière. Qiyâm al-layl désigne la prière de nuit.", "Stajanje u namazu. Kijamu-l-lejl je noćni namaz."],
+ ["tahara", "tahara|taharah|tahare", "Pureté rituelle : être en état de pureté (ablutions, grand lavage) et propre de toute impureté. C'est une condition de la prière.", "Ritualna čistoća: stanje čistoće (abdest, gusul) i čistoća od nečistoće. Uvjet je za namaz."],
+ ["nafila", "nafila|nafilah|nawafil|nafil\\w*", "Prière ou acte surérogatoire, au-delà de l'obligatoire, qui apporte une récompense supplémentaire.", "Dobrovoljni namaz ili djelo preko obaveznog, koje donosi dodatnu nagradu."],
+ ["masah", "masah", "Essuyage avec la main mouillée : sur la tête dans les ablutions, ou sur les khuff à la place du lavage des pieds, dans les conditions prévues.", "Brisanje mokrom rukom: glave u abdestu, ili mesteva umjesto pranja stopala, uz propisane uvjete."],
+ ["mamum", "ma['’]?mum|mukted\\w*", "Celui qui prie derrière l'imam.", "Onaj ko klanja za imamom (mukteda, ma'mum)."],
+ ["masbuq", "masbuq|mesbuk\\w*", "Retardataire : celui qui rejoint l'imam après le début de la prière, puis rattrape ce qu'il a manqué.", "Zakašnjeli: onaj ko se imamu pridruži nakon početka namaza pa naknadno klanja propušteno."],
+ ["sahw", "sahw|sehv\\w*", "Prosternation de l'oubli (sujûd as-sahw) : deux prosternations pour réparer une omission ou une erreur dans la prière.", "Sedžda nepažnje (sedždetu-s-sehv): dvije sedžde zbog propusta ili greške u namazu."],
+ ["fajr", "fajr|fadjr", "Prière de l'aube (2 rak'a), de l'apparition de l'aube jusqu'au lever du soleil.", "Sabah-namaz (2 rekata), od zore do izlaska sunca."],
+ ["dhuhr", "dhuhr|zuhr|duhr|podne", "Prière de midi (4 rak'a), après que le soleil a passé son zénith.", "Podne-namaz (4 rekata), nakon što sunce prijeđe zenit."],
+ ["asr", "asr|ikindij\\w*", "Prière de l'après-midi (4 rak'a).", "Ikindija, ikindi-namaz (4 rekata)."],
+ ["maghrib", "maghrib|magrib|akšam\\w*", "Prière du coucher du soleil (3 rak'a).", "Akšam-namaz (3 rekata), pri zalasku sunca."],
+ ["isha", "isha|jacij\\w*", "Prière de la nuit (4 rak'a), à la tombée de la nuit.", "Jacija (4 rekata), po nastupu noći."],
+ ["juma", "jumu['’]?a|juma|džum\\w*", "Prière du vendredi, en groupe, avec un sermon (khoutba), à la place de la prière de midi.", "Džuma-namaz: petkom, u džematu, uz hutbu, umjesto podne-namaza."],
+ ["tarawih", "tarawih|teravij\\w*", "Prières de nuit accomplies en Ramadan, après la prière de la nuit.", "Teravije: noćni namaz u ramazanu, nakon jacije."],
+ ["qasr", "qasr", "Raccourcissement des prières de quatre rak'a en deux, pendant un voyage.", "Skraćivanje četverorekatnih namaza na dva rekata na putovanju."],
+ ["imsak", "imsak", "Abstention de ce qui rompt le jeûne, de l'aube jusqu'au coucher du soleil.", "Uzdržavanje od onoga što kvari post, od zore do zalaska sunca."],
+ ["qada", "qada|kaza\\w*", "Rattrapage : accomplir plus tard une obligation manquée, comme une prière ou un jour de jeûne.", "Naknada: naknadno izvršiti propuštenu obavezu, kao namaz ili dan posta."],
+ ["mufattirat", "mufattirat", "Ce qui rompt le jeûne.", "Ono što kvari post."],
+ ["mubtilat", "mubtilat", "Ce qui annule un acte d'adoration, par exemple la prière ou le jeûne.", "Ono što poništava ibadet, npr. namaz ili post."],
+ ["basmala", "basmala|besmela", "La formule « Bismi Llâhi r-Rahmâni r-Rahîm » (« Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux »).", "Formula »Bismillahi-r-rahmani-r-rahim« (»U ime Allaha, Milostivog, Samilosnog«)."],
+ ["ibada", "ibada|ibadah|ibadet\\w*", "Adoration : tout acte accompli pour obéir à Allah et L'adorer (prière, jeûne, aumône…).", "Ibadet: svako djelo kojim se Allahu pokorava i klanja (namaz, post, zekat…)."],
+ ["quran", "quran|qur['’]?an|kur['’]?an\\w*", "Le Coran : la Parole d'Allah, révélée au Prophète Muhammad ﷺ par l'ange Jibrîl ; sa lecture est un acte d'adoration.", "Kur'an: Allahov govor objavljen Poslaniku Muhammedu, s.a.v.s., preko meleka Džibrila; njegovo učenje je ibadet."]
 ];
 var glPop=null;
-function glRe(){var o=[],lg=LANG==="bs"?"bs":"fr";GLOSS.forEach(function(g,i){o.push({i:i,re:new RegExp("(^|[^A-Za-z\\u00C0-\\u024F'’])("+g[1]+")(?![A-Za-z\\u00C0-\\u024F])","i")});});return o;}
+function glFold(s){var o="",mp=[];for(var i=0;i<s.length;i++){var st=i,c=s.charAt(i),l=c.toLowerCase(),e=i+1;
+    if(l==="ç"){l="s";}else if(l==="’"||l==="ʿ"||l==="`"||l==="ʻ"){l="'";}else{var d=l.normalize?l.normalize("NFD"):l;l=d.charAt(0);}
+    if(l==="o"&&i+1<s.length){var n=s.charAt(i+1).toLowerCase();n=(n.normalize?n.normalize("NFD"):n).charAt(0);if(n==="u"){l="u";e=i+2;i++;}}
+    o+=l;mp.push([st,e]);}
+  return {s:o,m:mp};}
+function glRe(){var o=[];GLOSS.forEach(function(g,i){var p=glFold(g[1]).s;o.push({i:i,re:new RegExp("(^|[^a-z']|(?:^|[^a-z])[ldnsjc]')("+p+")h?(?![a-z])","gi")});});return o;}
 var GLR=null,glBusy=false,glTimer=null;
 function glossify(){
   var root=document.getElementById("app");if(!root){return;}
   if(!GLR){GLR=glRe();}
-  var bad="button,a,summary,input,textarea,h1,h2:not(.q),.ar-inline,.had-ar,.arf,[lang=ar],.gl,.chip,.k,.noglo";
-  var used={},w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),nodes=[],n;
-  while((n=w.nextNode())){var p=n.parentNode;if(!p||!n.nodeValue||n.nodeValue.length<3){continue;}if(p.closest&&p.closest(bad)){continue;}nodes.push(n);}
+  var bad="button,a,summary,input,textarea,h1,h2:not(.q),.ar-inline,.had-ar,.arf,[lang=ar],.gl,.chip,.k,.noglo,.glpop,.opt";
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+  while((n=w.nextNode())){var p=n.parentNode;if(!p||!n.nodeValue||n.nodeValue.length<3){continue;}if(p.closest&&p.closest(bad)){continue;}if(/[\u0600-\u06FF]/.test(n.nodeValue)&&n.nodeValue.replace(/[\u0600-\u06FF\s]/g,"").length<3){continue;}nodes.push(n);}
   glBusy=true;
   nodes.forEach(function(nd){
-    var txt=nd.nodeValue,best=null;
-    GLR.forEach(function(r){if(used[r.i]){return;}var m=r.re.exec(txt);if(m){var st=m.index+m[1].length;if(!best||st<best.st){best={st:st,len:m[2].length,i:r.i};}}});
-    if(!best){return;}
-    used[best.i]=1;
-    var frag=document.createDocumentFragment(),b=document.createElement("button");
-    b.type="button";b.className="gl";b.setAttribute("data-g",best.i);b.textContent=txt.substr(best.st,best.len);
-    frag.appendChild(document.createTextNode(txt.slice(0,best.st)));frag.appendChild(b);frag.appendChild(document.createTextNode(txt.slice(best.st+best.len)));
+    var txt=nd.nodeValue,f=glFold(txt),hits=[];
+    GLR.forEach(function(r){r.re.lastIndex=0;var m;while((m=r.re.exec(f.s))){var st=m.index+m[1].length,en=st+m[2].length;
+        var os=f.m[st][0],oe=f.m[en-1][1];hits.push({st:os,en:oe,i:r.i});if(m[0].length===0){r.re.lastIndex++;}}});
+    if(!hits.length){return;}
+    hits.sort(function(a,b){return a.st-b.st||(b.en-b.st)-(a.en-a.st);});
+    var sel=[],last=-1;hits.forEach(function(h){if(h.st>=last){sel.push(h);last=h.en;}});
+    var frag=document.createDocumentFragment(),pos=0;
+    sel.forEach(function(h){
+      var tail=/^h/i.test(txt.charAt(h.en))&&!/[A-Za-z\u00C0-\u024F]/.test(txt.charAt(h.en+1)||" ")?1:0;var en=h.en+tail;
+      frag.appendChild(document.createTextNode(txt.slice(pos,h.st)));
+      var b=document.createElement("button");b.type="button";b.className="gl";b.setAttribute("data-g",h.i);b.textContent=txt.slice(h.st,en);frag.appendChild(b);pos=en;});
+    frag.appendChild(document.createTextNode(txt.slice(pos)));
     nd.parentNode.replaceChild(frag,nd);
   });
   glBusy=false;
@@ -7843,6 +7884,21 @@ new MutationObserver(function(){clearTimeout(t);t=setTimeout(inject,60);}).obser
 })();
 </script>
 
+<style>/* Masque des bords : aucun contenu ne reste visible autour de la barre du bas (style flottant) ni sous la barre du haut */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(74px + var(--tabs-m,0px) + env(safe-area-inset-bottom,0px));background:var(--bg);z-index:18;pointer-events:none}
+body:has(#tabs.hide)::after,body.v-quiz::after{display:none}
+/* Haut : la barre colle au bord et son fond déborde sur les côtés et au-dessus (jamais en dessous) */
+#topbar{box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.tabs{box-shadow:none!important;border:0!important;border-top:1px solid var(--line)!important}
+[data-style="C"] .tabs{border:1px solid var(--line)!important}
+html{background:var(--bg)}
+</style>
+<style>/* Mots complexes : couleur propre + pointillé, on appuie pour la définition */
+:root{--glb:#1B5FAA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--glb:#8EC5FF}}
+:root[data-theme="dark"]{--glb:#8EC5FF}
+.gl{color:var(--glc)!important;font-style:normal!important;font-size:inherit!important;font-weight:600;border-bottom:1.5px dotted currentColor;border-radius:0;padding:0 1px;line-height:inherit}
+</style>
 <style>#arab-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;background:var(--bg,#fbf7ee);display:none}#arab-ov.on{display:block}#arab-ov iframe{width:100%;height:100%;border:0;display:block}</style>
 <script>
 (function(){
