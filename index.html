@@ -8037,7 +8037,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <style>
 #bib-host{position:fixed;left:0;right:0;z-index:15;background:var(--bg);display:none}
 #bib-host.on{display:block}
-#bib-host.full{z-index:50}
+#bib-host.full{z-index:50}#bib-host.full,#bib-host.fs{box-shadow:0 calc(-1 * env(safe-area-inset-top,0px)) 0 0 var(--bg)}
 #bib-host.fs{z-index:60}
 #bib-host iframe{display:block;width:100%;height:100%;border:0;background:transparent}
 #bib-ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.95rem;pointer-events:none}
@@ -8065,10 +8065,11 @@ function pos(){
   var tb=document.getElementById("topbar"),tabs=document.getElementById("tabs");
   if(tb&&!tb.classList.contains("tb-mini"))tb.classList.add("tb-mini");
   var full=host.classList.contains("full"),fsm=host.classList.contains("fs");
-  var top=full?0:(tb?Math.max(0,tb.getBoundingClientRect().bottom):0);
+  var sat=(function(){var d=document.getElementById("sai-probe");if(!d){d=document.createElement("div");d.id="sai-probe";d.setAttribute("aria-hidden","true");d.style.cssText="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";document.body.appendChild(d);}return Math.round(d.getBoundingClientRect().height)||0;})();
+  var top=full?sat:(tb?Math.max(0,tb.getBoundingClientRect().bottom):0);
   var bot=tabs?tabs.getBoundingClientRect().top:window.innerHeight;
   if(!(bot>0))bot=window.innerHeight;
-  if(fsm){top=0;bot=window.innerHeight;}
+  if(fsm){top=sat;bot=window.innerHeight;}
   host.style.top=top+"px";host.style.height=Math.max(200,bot-top)+"px";
 }
 window.bibPos=pos;
