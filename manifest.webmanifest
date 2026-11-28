@@ -5,7 +5,7 @@
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#06221D",
   "theme_color": "#06221D",
