@@ -1,0 +1,159 @@
+# Sanadiya : fabrique l'APK Android (Capacitor) à partir des fichiers du dépôt.
+# À placer dans le dépôt sous le nom : .github/workflows/apk.yml
+# Le résultat est publié dans « Releases » : Sanadiya.apk
+name: APK Android
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Préparer le projet Android
+        run: |
+          set -e
+          mkdir -p cap/www
+          for f in *; do
+            case "$f" in cap|*.md|*.txt|*.yml|*.jks) ;; *) cp -r "$f" cap/www/ ;; esac
+          done
+          cd cap
+          npm init -y >/dev/null
+          npm i @capacitor/core@7.6.11 @capacitor/cli@7.6.11 @capacitor/android@7.6.11 @capacitor/local-notifications@7.0.7
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.sanadiya.app","appName":"Sanadiya","webDir":"www",
+           "android":{"adjustMarginsForEdgeToEdge":"disable"},
+           "plugins":{"LocalNotifications":{"smallIcon":"ic_stat_sanadiya","iconColor":"#4FD1B8"}}}
+          EOF
+          npx cap add android
+          RES=android/app/src/main/res
+
+          # Plein écran, jusque dans l'encoche de la caméra
+          cat > android/app/src/main/java/com/sanadiya/app/MainActivity.java <<'EOF'
+          package com.sanadiya.app;
+
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  pleinEcran();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) pleinEcran();
+              }
+
+              private void pleinEcran() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  if (Build.VERSION.SDK_INT >= 28) {
+                      WindowManager.LayoutParams lp = getWindow().getAttributes();
+                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      getWindow().setAttributes(lp);
+                  }
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          EOF
+
+          # Notifications à l'heure exacte
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />#' android/app/src/main/AndroidManifest.xml
+
+          # Petite icône blanche des notifications : les trois maillons (logo A)
+          L='M10.5,9h3a3,3 0 0 1 0,6h-3a3,3 0 0 1 0,-6z'
+          cat > $RES/drawable/ic_stat_sanadiya.xml <<EOF
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <group android:rotation="-45" android:pivotX="12" android:pivotY="12">
+              <group android:translateX="-7"><path android:pathData="$L" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.3" android:fillColor="#00000000"/></group>
+              <path android:pathData="$L" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.3" android:fillColor="#00000000"/>
+              <group android:translateX="7"><path android:pathData="$L" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.3" android:fillColor="#00000000"/></group>
+            </group>
+          </vector>
+          EOF
+
+          # Icône de l'application et écran de démarrage
+          command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+          BG='#06221D'
+          sed -i "s|<color name=\"ic_launcher_background\">.*</color>|<color name=\"ic_launcher_background\">$BG</color>|" $RES/values/ic_launcher_background.xml
+          for d in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432; do
+            n=${d%%:*}; r=${d#*:}; s=${r%%:*}; f=${r#*:}
+            convert ../icon-512.png -resize ${s}x${s} $RES/mipmap-$n/ic_launcher.png
+            convert ../icon-512.png -resize ${s}x${s} $RES/mipmap-$n/ic_launcher_round.png
+            convert ../icon-maskable-512.png -resize ${f}x${f} $RES/mipmap-$n/ic_launcher_foreground.png
+          done
+          for p in $(find $RES -name splash.png); do
+            W=$(identify -format %w "$p"); H=$(identify -format %h "$p"); S=$(( (W<H?W:H)*2/5 ))
+            convert -size ${W}x${H} "xc:$BG" \( ../icon-maskable-512.png -resize ${S}x${S} \) -gravity center -composite "$p"
+          done
+
+          # Numéro de version : augmente à chaque fabrication (mise à jour sans désinstaller)
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          npx cap sync android
+
+      - name: Clé de signature
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > $RUNNER_TEMP/sanadiya.jks
+          else
+            echo "::warning::Secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD absents : clé provisoire, les mises à jour demanderont de désinstaller."
+            KS_PASS=provisoire123
+            keytool -genkeypair -alias sanadiya -keyalg RSA -keysize 2048 -validity 10000 -keystore $RUNNER_TEMP/sanadiya.jks -storepass $KS_PASS -keypass $KS_PASS -dname "CN=Sanadiya"
+          fi
+          echo "KS_PASS=$KS_PASS" >> $GITHUB_ENV
+
+      - name: Fabriquer l'APK
+        working-directory: cap/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file=$RUNNER_TEMP/sanadiya.jks \
+            -Pandroid.injected.signing.store.password=$KS_PASS \
+            -Pandroid.injected.signing.key.alias=sanadiya \
+            -Pandroid.injected.signing.key.password=$KS_PASS
+          cp app/build/outputs/apk/release/app-release.apk $GITHUB_WORKSPACE/Sanadiya.apk
+
+      - name: Publier dans Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Sanadiya ${{ github.run_number }}
+          body: APK Android de Sanadiya. Téléchargez Sanadiya.apk sur le téléphone.
+          files: Sanadiya.apk
+          make_latest: true
