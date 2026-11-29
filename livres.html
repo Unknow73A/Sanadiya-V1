@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livres enfants</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--bg:#F1F5F4;--sf:#fff;--ink:#0F2326;--mu:#556A6D;--ln:#D3DFDD;--ac:#0B6B5D;--aci:#fff;--ok:#1B7F4B;--okb:#E2F3E9;--ko:#B03B2A;--kob:#FBE8E4;--gold:#9A6F14;--goldb:#FBF1DC}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1819;--sf:#12262A;--ink:#E4EEEC;--mu:#93AAAD;--ln:#26413F;--ac:#3CC3A8;--aci:#06221D;--ok:#5BD08F;--okb:#12332A;--ko:#F08A75;--kob:#3A1E1A;--gold:#E8B84A;--goldb:#33290F;color-scheme:dark}}
+html.dk{--gold:#E8B84A;--goldb:#33290F}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:14px max(14px,env(safe-area-inset-right,0px)) 40px max(14px,env(safe-area-inset-left,0px))}
+.kid body,body.kid{font-size:18px}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;margin:0;line-height:1.2}
+h1{font-size:1.45rem}h2{font-size:1.2rem}
+.mu{color:var(--mu)}.sm{font-size:.82rem}
+.ar{font-family:Amiri,"Noto Naskh Arabic",serif;direction:rtl}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.btn{font:inherit;font-weight:700;min-height:46px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);padding:8px 14px;cursor:pointer}
+.btn.pri{background:var(--ac);color:var(--aci);border-color:var(--ac)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--ln);padding:4px;border-radius:14px}
+.seg button{min-height:42px;border:0;border-radius:11px;background:transparent;font:600 .9rem Inter,sans-serif;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sf);color:var(--ac);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.stars{background:var(--goldb);color:var(--gold);border-radius:14px;padding:8px 12px;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.note{font-size:.8rem;color:var(--mu);border-left:3px solid var(--gold);padding-left:10px;margin:0}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* ===== lecteur : même rendu que la bibliothèque Sanadiya (Compagnons, recueils) ===== */
+:root{--noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .08 0 0 0 .38 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+ --wood:var(--noise),repeating-linear-gradient(92deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px,rgba(255,255,255,.04) 9px 10px,transparent 10px 23px),linear-gradient(180deg,#5a3a22,#43281a)}
+/* étagères façon bibliothèque */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{font:inherit;color:#1d2a26;text-align:start;border:1px solid #ddd5c2;border-radius:16px;padding:12px;min-height:7rem;display:flex;flex-direction:column;gap:4px;justify-content:space-between;background:#e3efe8;cursor:pointer}
+.tile.k2{background:#f3e9d3}.tile.k3{background:#f0dfda}.tile.k4{background:#dfe8f0}
+.tile .tar{font-family:Amiri,serif;font-size:1.35rem;line-height:1.5;color:#a9792b;direction:rtl}
+.tile b{font-size:1rem;line-height:1.25}.tile small{color:#5d6b65;font-size:.8rem}
+.tile{padding:8px 8px 10px;justify-content:flex-start}
+/* couverture du bloc : cuir doré + image du récit */
+.tcov{--c1:#1d5a45;--c2:#0f3a2c;--gd:#e0b254;position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:4px 10px 10px 4px;padding:10px 12px 8px 14px;margin-bottom:6px;
+ background:radial-gradient(120% 80% at 30% 18%,rgba(255,255,255,.16),transparent 60%),linear-gradient(90deg,rgba(0,0,0,.4) 0,rgba(0,0,0,.08) 6%,rgba(255,255,255,.09) 8%,transparent 12%),linear-gradient(160deg,var(--c1),var(--c2));
+ box-shadow:0 4px 8px rgba(0,0,0,.25);border:1px solid rgba(0,0,0,.35)}
+.tcov::before{content:"";position:absolute;inset:5px 5px 5px 9px;border:1px solid var(--gd);border-radius:3px;opacity:.8;pointer-events:none}
+.tcov.cv-sira{--c1:#7a2632;--c2:#4c141d}.tcov.cv-comp{--c1:#6a4426;--c2:#3e2614}.tcov.cv-mere{--c1:#23365e;--c2:#121e3a;--gd:#e5c98a}
+.tci{position:relative;width:100%;aspect-ratio:16/11;border-radius:6px;overflow:hidden;border:1.5px solid var(--gd)}
+.tci svg{width:100%;height:100%;display:block}
+.tca{position:relative;font:1.15rem/1.45 Amiri,serif;direction:rtl;color:color-mix(in srgb,var(--gd) 85%,#fff);text-shadow:0 1px 0 rgba(0,0,0,.55);text-align:center}
+.tile b{padding:0 4px}.tile small{padding:0 4px}.tile .pb{margin:2px 4px 0}
+.tile:active .tcov{transform:translateY(1px)}
+.tile.open{outline:3px solid var(--ac);outline-offset:2px}
+.tile .pb{height:4px;border-radius:2px;background:rgba(0,0,0,.08);overflow:hidden}.tile .pb i{display:block;height:100%;background:#1f6b57}
+/* lecteur */
+#rd{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:#e6cd92;color:#3a2812;font-family:"Source Sans 3",Inter,system-ui,sans-serif}
+#rd.on{display:flex}
+.bar{display:flex;gap:6px;align-items:center;padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid #bfa26a;background:#efdba8}
+.bar .t{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{font:inherit;font-size:.9rem;border:1px solid #bfa26a;background:rgba(255,248,224,.55);color:#3a2812;border-radius:10px;padding:6px 10px;min-height:2.3rem;cursor:pointer;white-space:nowrap}
+.ib[aria-pressed=true]{background:#1f6b57;color:#fff;border-color:#1f6b57}
+.prog{height:3px;background:#bfa26a}.prog i{display:block;height:100%;background:#1f6b57;width:0;transition:width .2s}
+#stage{position:relative;flex:1;overflow:hidden;background:#cdb07a}
+#pg{position:absolute;inset:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pp{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:16px max(18px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+ background:var(--noise),radial-gradient(ellipse at 50% 35%,#f6e8bd,#e6cd92 72%,#cfae6b);color:#3a2812;box-shadow:inset 0 0 0 1px #bfa26a}
+.pp.vis{display:flex}
+.rcard{max-width:44rem;width:100%;margin:0 auto}
+.rcard .lb{font-weight:700;margin:0 0 4px;color:#8a5a1a;font-size:.95rem}
+.rcard h2{margin:2px 0 4px;font:700 1.5rem/1.2 "Source Sans 3",Inter,sans-serif;color:#3a2812}
+.rcard .when{color:#6b5535;font-size:.85rem;margin:0 0 10px}
+.rcard p{line-height:1.72;font-size:1.15rem;margin:10px 0}
+.rcard .ill{border-radius:14px;overflow:hidden;aspect-ratio:16/10;border:1px solid rgba(169,121,43,.35);box-shadow:0 2px 6px rgba(60,35,10,.2);max-height:38vh;width:100%}
+.rcard .ill svg{width:100%;height:100%;display:block}
+.rcard .rq{background:rgba(169,121,43,.09);border:1px solid rgba(169,121,43,.22);border-radius:14px;padding:10px 14px;margin:8px 0 12px}
+.rcard .rq .ar{font:400 1.6rem/2 Amiri,"Noto Naskh Arabic",serif;direction:rtl;text-align:right;margin:0;color:#3a2812}
+.rcard .rq .fr{font-size:1.05rem;margin:2px 0 6px;line-height:1.55}
+.rcard .rq .tr{font-size:.85rem;color:#6b5535;font-style:italic;margin:2px 0 4px}
+.rcard .rq .src,.rcard .src{font-size:.78rem;color:#8a5a1a;font-weight:600}
+.rcard .lesson{border-top:1px dashed #bfa26a;padding-top:10px;margin-top:8px}.rcard .lesson b{color:#1f6b57}
+.rcard .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.rcard .facts div{background:rgba(169,121,43,.09);border-radius:10px;padding:6px 9px;font-size:.92rem}.rcard .facts b{display:block;font-size:.68rem;color:#6b5535;text-transform:uppercase;letter-spacing:.04em}
+.rcard .bigar{font:700 3.2rem/1.6 Amiri,serif;text-align:center;color:#8a5a1a;direction:rtl;margin:6px 0 0}
+.rcard .tar{font:400 2rem/1.7 Amiri,serif;text-align:center;direction:rtl;color:#3a2812;margin:6px 0 0}
+.rcard .ai{display:inline-block;font-size:.72rem;font-weight:700;background:rgba(169,121,43,.14);color:#7a520f;padding:2px 9px;border-radius:9px}
+.rcard .orn{text-align:center;color:#8a5a1a;font-size:1.3rem;margin:2px 0 6px}
+.tl{display:flex;gap:6px;width:100%;align-items:baseline;background:none;border:0;border-bottom:1px dotted rgba(110,80,30,.45);padding:7px 2px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.tl span{flex:0 1 auto;max-width:78%}.tl i{flex:1;min-width:12px;border-bottom:2px dotted rgba(110,80,30,.4);transform:translateY(-4px)}.tl b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rcard .qq p{font-weight:600}
+.rcard .opts{display:grid;gap:6px}
+.rcard .opt{font:inherit;font-size:1.05rem;text-align:left;border:1px solid rgba(169,121,43,.28);background:rgba(169,121,43,.05);color:#3a2812;border-radius:12px;padding:10px 12px;min-height:48px;cursor:pointer}
+.rcard .opt.ok{border-color:#2f8f5b;background:#e3efe8}.rcard .opt.ko{border-color:#a23b2a;background:#f0dfda}.rcard .opt.idk{border-style:dashed;color:#6b5535}
+.rcard .fb{font-weight:600;margin-top:8px}
+.rcard .stars{font-size:2.4rem;text-align:center;letter-spacing:4px}
+.rcard .back{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:0;background:#1f6b57;color:#fff;padding:8px 16px;width:100%;margin-top:8px;cursor:pointer}
+.pn{margin-top:auto;text-align:center;padding:14px 0 4px}
+.pn span{display:inline-block;font-size:.78rem;color:#6b5535;font-variant-numeric:tabular-nums;padding:0 10px;border-top:1px solid #bfa26a;letter-spacing:.06em}
+
+/* double page sur grand écran (sens arabe, comme le mode Livre) */
+#pg.spread .pp{width:50%}
+#pg.spread .pp.r{left:50%}#pg.spread .pp.l{left:0}
+#pg.spread .pp.l{box-shadow:inset -18px 0 20px -14px rgba(60,35,10,.45),inset 0 0 0 1px #bfa26a}
+#pg.spread .pp.r{box-shadow:inset 18px 0 20px -14px rgba(60,35,10,.45),inset 0 0 0 1px #bfa26a}
+.curl .pp{left:0!important;width:100%!important}
+#pg.cu-drag,#pg.cu-drag *{user-select:none;-webkit-user-select:none}
+#pg,#pg .pp,#pg .pp *{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#rd.fs>.bar,#rd.fs>.prog{display:none}
+#fsx,#fsc{display:none;position:fixed;z-index:9}
+#rd.fs #fsx,#rd.fs #fsc{display:block}
+#fsx{top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));opacity:.6;font-size:.8rem}
+#fsc{bottom:max(4px,env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);font-size:.72rem;color:#6b5535;opacity:.85;pointer-events:none;background:rgba(255,255,255,.35);padding:1px 8px;border-radius:99px}
+/* pliage au doigt (repris du lecteur Sanadiya) */
+.curl{position:absolute;top:0;bottom:0;z-index:6;pointer-events:none;overflow:visible}
+.curl .cw{position:absolute;inset:0;overflow:hidden;background:#e6cd92;transform-origin:0 0}
+.curl .pp{display:flex}
+.curl .cu-flap{background:linear-gradient(90deg,#efe0b8,#e4cd98);box-shadow:0 0 0 .5px rgba(60,35,10,.25)}
+.curl .cu-flap.ghost .pp{opacity:.13}
+.curl .cu-gl,.curl .cu-sh{position:absolute;pointer-events:none}.curl .cu-gl{inset:0}
+/* couverture en cuir, comme les Compagnons et les recueils */
+#cv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;perspective:1800px;background:var(--wood);transition:opacity .45s}
+#cv.on{display:flex}#cv.gone{opacity:0;pointer-events:none}
+#cv .x{position:absolute;top:max(10px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));z-index:3;background:rgba(255,248,224,.2);color:#f0cf7e;border-color:rgba(240,207,126,.5)}
+.bkc{--c1:#1d5a45;--c2:#0f3a2c;--gd:#e0b254;position:relative;width:min(80vw,380px);aspect-ratio:3/4.2;max-height:78vh;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35));cursor:pointer}
+.bkc.cv-sira{--c1:#7a2632;--c2:#4c141d}.bkc.cv-comp{--c1:#6a4426;--c2:#3e2614}.bkc.cv-mere{--c1:#23365e;--c2:#121e3a;--gd:#e5c98a}.bkc.cv-dua{--c1:#efe4c8;--c2:#d6c69f;--gd:#7a5a20}
+.bkc .inside{position:absolute;inset:0;border-radius:14px 4px 4px 14px;background:var(--noise),radial-gradient(ellipse at 50% 40%,#f3e2b3,#e3c98e 70%,#cfae6b);border:1px solid #9c7a3c;box-shadow:inset -10px 0 18px -8px rgba(0,0,0,.4)}
+.bkc .front{position:absolute;inset:0;border-radius:14px 4px 4px 14px;transform-origin:right center;transition:transform 1.1s cubic-bezier(.5,.1,.2,1);backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8% 12% 8% 9%;overflow:hidden;border:1px solid #2c0c08;
+ background:radial-gradient(120% 80% at 30% 18%,rgba(255,255,255,.16),transparent 60%),linear-gradient(270deg,rgba(0,0,0,.38) 0,rgba(0,0,0,.08) 6%,rgba(255,255,255,.09) 8%,transparent 11%),linear-gradient(160deg,var(--c1),var(--c2))}
+.bkc .front::before{content:"";position:absolute;inset:14px 24px 14px 14px;border:1.5px solid var(--gd);border-radius:3px;box-shadow:inset 0 0 0 5px transparent,inset 0 0 0 6px color-mix(in srgb,var(--gd) 45%,transparent);pointer-events:none}
+.bkc .front::after{content:"";position:absolute;right:0;top:0;bottom:0;width:18px;background:linear-gradient(270deg,rgba(0,0,0,.55),rgba(0,0,0,.1) 60%,transparent);border-radius:0 4px 4px 0}
+.cvx-tex{position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");mix-blend-mode:multiply;opacity:.9}
+.cvx-band{position:absolute;right:5px;top:0;bottom:0;width:13px;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 42px,color-mix(in srgb,var(--gd) 60%,transparent) 42px 45px,transparent 45px 49px)}
+.cvx-o{position:absolute;width:30px;height:30px;color:var(--gd);pointer-events:none}
+.cvx-o.tl{top:20px;left:20px}.cvx-o.tr{top:20px;right:30px;transform:scaleX(-1)}.cvx-o.bl{bottom:20px;left:20px;transform:scaleY(-1)}.cvx-o.br{bottom:20px;right:30px;transform:scale(-1)}
+.cvx-med{width:48px;height:48px;color:var(--gd);margin:2px auto 4px;display:block;position:relative}
+.cvx-ill{position:relative;width:62%;aspect-ratio:16/10;border-radius:8px;overflow:hidden;border:1.5px solid var(--gd);box-shadow:0 0 0 4px rgba(0,0,0,.15)}
+.cvx-ill svg{width:100%;height:100%;display:block;opacity:.92}
+.bkc .ck{font:.72rem Georgia,"Times New Roman",serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gd);position:relative}
+.bkc .ca{font:2rem/1.5 Amiri,"Noto Naskh Arabic",serif;direction:rtl;position:relative;color:color-mix(in srgb,var(--gd) 80%,#fff);text-shadow:0 1px 0 rgba(0,0,0,.55),0 -1px 0 rgba(255,240,200,.2)}
+.bkc .cf{font:700 1.3rem Georgia,"Times New Roman",serif;margin:0;position:relative;color:color-mix(in srgb,var(--gd) 80%,#fff);text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.bkc .cs{font:.8rem Georgia,serif;color:var(--gd);position:relative;opacity:.9}
+.bkc .co{position:relative;margin-top:6px;border:1px solid var(--gd);color:var(--gd);border-radius:999px;padding:8px 16px;font:.85rem Georgia,serif}
+.bkc.cv-dua .ca,.bkc.cv-dua .cf{color:#5a3f12;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#cv.opening .front{transform:rotateY(170deg)}
+@media (prefers-reduced-motion:reduce){.bkc .front{transition:none}}
+/* bibliothèque des enfants : en-tête et étagères */
+.lhead h1{margin:0 0 4px}.lhead p{margin:4px 0}
+.tz{font-size:.82rem;color:var(--mu);border-inline-start:3px solid var(--gold);padding:4px 10px;background:var(--goldb);border-radius:0 10px 10px 0}
+.shelf h3{font-size:1.15rem;margin:10px 0 8px}
+.tile .ok{color:#1f6b57;font-weight:700}
+.tile .vb{font-weight:700;color:#8a5a1a}.tile .vb.on{color:#1f6b57}
+.rcard .stars2{font-size:2.4rem;text-align:center;letter-spacing:4px}
+.rcard .th{margin:14px 0 2px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#8a5a1a;font-weight:700}
+.rcard .ai.ok{background:rgba(47,143,91,.15);color:#1f6b57}
+.rcard .ill{margin:4px 0 2px}
+.tile{min-width:0}
+#lib.wrap{max-width:1200px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#rd{padding-top:env(safe-area-inset-top,0px)}
+</style>
+</head>
+<body>
+<div class="wrap" id="lib"></div>
+<div id="rd" role="dialog" aria-label="Livre">
+  <div class="bar"><button class="ib" onclick="closeBook()" aria-label="Fermer">✕</button><span class="t" id="bt"></span><button class="ib" id="sm" onclick="show(0)">☰ Sommaire</button><button class="ib" id="snd" onclick="togSnd()" aria-pressed="true">🔊 Son</button><button class="ib" onclick="fsSet(true)" aria-label="Plein écran">⛶</button></div>
+  <div class="prog"><i id="pr"></i></div>
+  <div id="stage"><div id="pg"></div></div>
+  <button class="ib" id="fsx" onclick="fsSet(false)">⤡ Quitter</button><div id="fsc"></div>
+</div>
+<div id="cv"><button class="ib x" onclick="closeBook()" aria-label="Fermer">✕</button><div class="bkc" id="bkc" role="button" tabindex="0" aria-label="Ouvrir le livre"><div class="inside"></div><div class="front" id="cvf"></div></div></div>
+<script>
+/* ---- commun aux pages ouvertes depuis Sanadiya (sourates, espace enfants) ---- */
+var KID=/[?&]kid=1/.test(location.search);
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function lsg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function mix(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=b[i];b[i]=b[j];b[j]=t;}return b;}
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+/* étoiles et badges des enfants (partagés avec l'application) */
+var STK="sn-kid-stars";
+function stars(){var s=lsg(STK,null);if(!s||typeof s!=="object")s={t:0,d:{},b:{}};s.d=s.d||{};s.b=s.b||{};return s;}
+function addStars(n){if(!KID||!n)return;var s=stars();s.t+=n;var k=today();s.d[k]=(s.d[k]||0)+n;lss(STK,s);if(window.onStars)window.onStars();}
+function award(id){var s=stars();if(s.b[id])return false;s.b[id]=today();lss(STK,s);return true;}
+var BADGES={j1:["🌱","1er jour"],j7:["🔥","7 jours de suite"],j30:["🌙","30 jours de suite"],s1:["📖","1re sourate"],s5:["📚","5 sourates"],l10:["✍️","10 lettres"],l28:["🏆","Tout l'alphabet"],m1:["🧠","Memory réussi"],lv1:["📕","1er livre lu"],lv5:["📚","5 livres lus"],lvall:["🌟","Toute la bibliothèque"]};
+/* couleurs reprises de l'application */
+function syncTheme(){try{var cs=parent.getComputedStyle(parent.document.documentElement),g=function(k){return cs.getPropertyValue(k).trim();},R=document.documentElement.style,M={"--bg":"--bg","--sf":"--surface","--ink":"--ink","--mu":"--muted","--ln":"--line","--ac":"--accent","--aci":"--accent-ink","--ok":"--good","--okb":"--good-bg","--ko":"--bad","--kob":"--bad-bg"};
+ for(var k in M){var v=g(M[k]);if(v)R.setProperty(k,v);}var bg=g("--bg");if(bg&&bg.charAt(0)==="#"&&bg.length>=7){var h=bg.slice(1),l=parseInt(h.slice(0,2),16)*.3+parseInt(h.slice(2,4),16)*.59+parseInt(h.slice(4,6),16)*.11;R.colorScheme=l<128?"dark":"light";document.documentElement.classList.toggle("dk",l<128);}}catch(e){}}
+syncTheme();setInterval(syncTheme,1500);
+/* retour : la page peut gérer ses propres écrans */
+window.__back=function(){return false;};
+
+/* ===== Livres de l'espace enfants =====
+   Rédigés par l'IA à partir du Coran et de hadiths authentiques : À FAIRE VÉRIFIER PAR L'IMAM.
+   Aucune personne n'est dessinée : seulement des paysages, des objets et des animaux.
+   Champs : id, cat (k1 prophètes, k2 adab, k3 Sîra, k4 dou'a), ar, fr, sub, cov (scène de couverture),
+   p : pages {sc: scène, t: texte, ar/tr: arabe et phonétique, s: source}, le : leçon, w : mot arabe, q : 2 questions. */
+var BOOKS=[
+/* ---------- Histoires des prophètes ---------- */
+{id:"nuh",cat:"k1",ar:"نُوحٌ وَالسَّفِينَةُ",fr:"Nûh et l'arche",sub:"Le prophète Nûh (paix sur lui)",cov:"ark",
+ p:[{sc:"village",t:"Le prophète Nûh (paix sur lui) appelait son peuple à adorer Allah (Subhânahu wa Ta'âlâ) seul. Il le fit pendant très longtemps : neuf cent cinquante ans.",s:"Al-'Ankabût 29:14"},
+  {sc:"village",t:"Mais la plupart des gens se moquaient de lui. Seulement quelques personnes crurent en Allah.",s:"Hûd 11:38 et 11:40"},
+  {sc:"arkbuild",t:"Allah ordonna à Nûh de construire un grand bateau en bois : l'arche.",s:"Hûd 11:37"},
+  {sc:"animals",t:"Nûh fit monter les croyants dans l'arche, avec un couple de chaque espèce d'animaux.",s:"Hûd 11:40"},
+  {sc:"storm",t:"L'eau jaillit de la terre et tomba du ciel. L'arche voguait sur des vagues hautes comme des montagnes.",s:"Al-Qamar 54:11-12 ; Hûd 11:42"},
+  {sc:"arkmount",t:"Puis la pluie s'arrêta, l'eau descendit, et l'arche se posa sur le mont Al-Jûdî.",s:"Hûd 11:44"},
+  {sc:"rainbow",t:"Nûh et les croyants descendirent de l'arche en paix, avec les bénédictions d'Allah.",s:"Hûd 11:48"}],
+ le:"Je continue à faire le bien avec patience, même quand c'est long.",
+ w:{w:"صَبْر",f:"sabr",d:"La patience. Nûh a appelé son peuple pendant 950 ans sans abandonner.",pg:1},
+ q:[{q:"Pendant combien de temps Nûh a-t-il appelé son peuple ?",o:["950 ans","10 ans","100 ans"],a:0,e:"Neuf cent cinquante ans (Al-'Ankabût 29:14)."},
+    {q:"Où l'arche s'est-elle posée ?",o:["Sur une île","Sur le mont Al-Jûdî","Près de La Mecque"],a:1,e:"Sur le mont Al-Jûdî (Hûd 11:44)."}]},
+
+{id:"ibrahim",cat:"k1",ar:"إِبْرَاهِيمُ وَالنَّارُ",fr:"Ibrâhîm et le feu",sub:"Le prophète Ibrâhîm (paix sur lui)",cov:"fire",
+ p:[{sc:"stones",t:"Le peuple d'Ibrâhîm (paix sur lui) adorait des statues de pierre. Elles ne voyaient rien et n'entendaient rien.",s:"Maryam 19:42 ; Al-Anbiyâ' 21:52"},
+  {sc:"sunrise",t:"Ibrâhîm leur dit : « Votre Seigneur est le Seigneur des cieux et de la terre, c'est Lui qui les a créés. » Il leur demandait d'adorer Allah (Subhânahu wa Ta'âlâ) seul.",s:"Al-Anbiyâ' 21:56"},
+  {sc:"stonesbroken",t:"Un jour, pendant que les gens étaient sortis, Ibrâhîm brisa les statues, sauf la plus grande.",s:"Al-Anbiyâ' 21:57-58"},
+  {sc:"stones",t:"Les gens se fâchèrent. Ibrâhîm leur dit : « Demandez-leur, si elles savent parler ! » Mais les statues ne pouvaient rien répondre.",s:"Al-Anbiyâ' 21:63-65"},
+  {sc:"fire",t:"Alors ils allumèrent un immense feu et y jetèrent Ibrâhîm.",s:"Al-Anbiyâ' 21:68"},
+  {sc:"coolfire",t:"Allah ordonna au feu :",ar:"يَا نَارُ كُونِي بَرْدًا وَسَلَامًا عَلَىٰ إِبْرَاهِيمَ",tr:"Yâ nâru kûnî bardan wa salâman 'alâ Ibrâhîm",fr2:"« Ô feu, sois fraîcheur et paix pour Ibrâhîm ! »",s:"Al-Anbiyâ' 21:69"},
+  {sc:"garden",t:"Le feu ne lui fit aucun mal. Allah protège ceux qui comptent sur Lui.",s:"Al-Anbiyâ' 21:70"}],
+ le:"Je compte sur Allah, et je n'adore que Lui.",
+ w:{w:"تَوَكُّل",f:"tawakkul",d:"Compter sur Allah. Ibrâhîm comptait sur Allah, même devant le feu.",pg:6},
+ q:[{q:"Que demandait Ibrâhîm à son peuple ?",o:["De construire un bateau","D'adorer Allah seul","De quitter la ville"],a:1,e:"Il leur demandait d'adorer Allah seul (Al-Anbiyâ' 21:56)."},
+    {q:"Qu'est devenu le feu ?",o:["Fraîcheur et paix pour Ibrâhîm","Un feu encore plus fort","Une grande pluie"],a:0,e:"Allah ordonna au feu d'être fraîcheur et paix (Al-Anbiyâ' 21:69)."}]},
+
+{id:"yunus",cat:"k1",ar:"يُونُسُ وَالْحُوتُ",fr:"Yûnus et le grand poisson",sub:"Le prophète Yûnus (paix sur lui)",cov:"whale",
+ p:[{sc:"seatown",t:"Le prophète Yûnus (paix sur lui) appelait les gens de sa ville à adorer Allah (Subhânahu wa Ta'âlâ) seul. Mais ils ne voulaient pas l'écouter.",s:"As-Sâffât 37:139"},
+  {sc:"boat",t:"Yûnus quitta la ville, fâché contre son peuple. Il monta sur un bateau rempli de gens.",s:"Al-Anbiyâ' 21:87 ; As-Sâffât 37:140"},
+  {sc:"stormboat",t:"Le bateau était trop chargé et les vagues étaient fortes. On tira au sort, et Yûnus dut quitter le bateau.",s:"As-Sâffât 37:141"},
+  {sc:"whale",t:"Alors un grand poisson l'avala.",s:"As-Sâffât 37:142"},
+  {sc:"dark",t:"Dans le noir, Yûnus fit cette dou'a :",ar:"لَا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ",tr:"Lâ ilâha illâ Anta, subhânaka, innî kuntu mina-z-zâlimîn",fr2:"« Il n'y a de divinité que Toi. Gloire à Toi ! J'ai été parmi les injustes. »",s:"Al-Anbiyâ' 21:87 (extrait)"},
+  {sc:"beach",t:"Allah lui répondit et le sauva de la tristesse. Il fut déposé sur une plage, et Allah fit pousser pour lui une plante.",s:"Al-Anbiyâ' 21:88 ; As-Sâffât 37:145-146"},
+  {sc:"townhappy",t:"Yûnus retourna vers son peuple. Cette fois, ils crurent en Allah.",s:"As-Sâffât 37:147-148"}],
+ le:"Quand j'ai un souci, je fais dou'a à Allah.",
+ w:{w:"دُعَاء",f:"dou'a",d:"Demander quelque chose à Allah. Yûnus a fait dou'a dans le ventre du poisson.",pg:5},
+ q:[{q:"Qu'a fait Yûnus dans le ventre du poisson ?",o:["Il a fait dou'a à Allah","Il a dormi","Il a chanté"],a:0,e:"Il a dit : Lâ ilâha illâ Anta, subhânaka… (Al-Anbiyâ' 21:87)."},
+    {q:"Qui a sauvé Yûnus ?",o:["Les marins","Allah","Le grand poisson"],a:1,e:"Allah lui a répondu et l'a sauvé (Al-Anbiyâ' 21:88)."}]},
+
+{id:"musa",cat:"k1",ar:"مُوسَىٰ وَالْبَحْرُ",fr:"Mûsâ et la mer",sub:"Le prophète Mûsâ (paix sur lui)",cov:"part",
+ p:[{sc:"palace",t:"Pharaon (Fir'awn) était un roi injuste. Il faisait souffrir le peuple des Banû Isrâ'îl.",s:"Al-Qasas 28:4"},
+  {sc:"desertnight",t:"Allah (Subhânahu wa Ta'âlâ) ordonna au prophète Mûsâ (paix sur lui) de partir pendant la nuit avec son peuple.",s:"Ash-Shu'arâ' 26:52"},
+  {sc:"seashore",t:"Pharaon les poursuivit avec son armée. Devant la mer, les gens eurent peur : « Nous allons être rattrapés ! »",s:"Ash-Shu'arâ' 26:60-61"},
+  {sc:"seashore",t:"Mûsâ répondit :",ar:"كَلَّا ۖ إِنَّ مَعِيَ رَبِّي سَيَهْدِينِ",tr:"Kallâ, inna ma'iya Rabbî sa-yahdîn",fr2:"« Non ! Mon Seigneur est avec moi : Il va me guider. » Cela veut dire qu'Allah l'aide et le soutient.",s:"Ash-Shu'arâ' 26:62"},
+  {sc:"part",t:"Allah ordonna : « Frappe la mer avec ton bâton. » La mer s'ouvrit, et chaque côté était comme une grande montagne.",s:"Ash-Shu'arâ' 26:63"},
+  {sc:"path",t:"Mûsâ et son peuple traversèrent sur un chemin sec, au milieu de la mer.",s:"Tâ-Hâ 20:77"},
+  {sc:"seacalm",t:"Quand Pharaon et son armée voulurent passer, la mer se referma sur eux. Allah sauva Mûsâ et tous ceux qui étaient avec lui.",s:"Ash-Shu'arâ' 26:65-66"}],
+ le:"Même quand j'ai peur, je sais qu'Allah aide les croyants.",
+ w:{w:"يَقِين",f:"yaqîn",d:"Être sûr au fond du cœur. Mûsâ était sûr qu'Allah allait l'aider.",pg:4},
+ q:[{q:"Avec quoi Mûsâ a-t-il frappé la mer ?",o:["Une pierre","Son bâton","Une épée"],a:1,e:"Avec son bâton (Ash-Shu'arâ' 26:63)."},
+    {q:"Qu'a dit Mûsâ quand les gens ont eu peur ?",o:["Il a compté les vagues","Il a dessiné sur le sable","« Mon Seigneur est avec moi, Il va me guider »"],a:2,e:"Ash-Shu'arâ' 26:62."}]},
+
+{id:"yusuf",cat:"k1",ar:"يُوسُفُ وَإِخْوَتُهُ",fr:"Yûsuf et ses frères",sub:"Le prophète Yûsuf (paix sur lui)",cov:"well",
+ p:[{sc:"elevenstars",t:"Quand il était enfant, Yûsuf (paix sur lui) vit en rêve onze étoiles, le soleil et la lune qui se prosternaient devant lui.",s:"Yûsuf 12:4"},
+  {sc:"well",t:"Ses frères étaient jaloux de lui. Ils le jetèrent au fond d'un puits.",s:"Yûsuf 12:8-15"},
+  {sc:"caravan",t:"Des voyageurs vinrent chercher de l'eau. Ils trouvèrent Yûsuf et l'emmenèrent en Égypte.",s:"Yûsuf 12:19-21"},
+  {sc:"window",t:"En Égypte, Yûsuf resta honnête et patient, même quand il fut mis injustement en prison.",s:"Yûsuf 12:33-42"},
+  {sc:"wheat",t:"Allah (Subhânahu wa Ta'âlâ) lui avait appris à expliquer les rêves. Il devint responsable des réserves de blé de toute l'Égypte.",s:"Yûsuf 12:54-56"},
+  {sc:"caravan",t:"Pendant une grande famine, ses frères vinrent chercher du blé. Ils ne le reconnurent pas.",s:"Yûsuf 12:58"},
+  {sc:"sunrise",t:"Yûsuf leur dit qui il était, et leur pardonna :",ar:"لَا تَثْرِيبَ عَلَيْكُمُ الْيَوْمَ ۖ يَغْفِرُ اللَّهُ لَكُمْ",tr:"Lâ tathrîba 'alaykumu-l-yawm, yaghfiru-Llâhu lakum",fr2:"« Aujourd'hui, pas de reproche contre vous. Qu'Allah vous pardonne. »",s:"Yûsuf 12:92 (extrait)"}],
+ le:"Je pardonne à ceux qui m'ont fait du mal, comme Yûsuf.",
+ w:{w:"عَفْو",f:"'afw",d:"Le pardon. Yûsuf a pardonné à ses frères.",pg:7},
+ q:[{q:"Où les frères ont-ils jeté Yûsuf ?",o:["Dans un puits","Dans la mer","Dans une grotte"],a:0,e:"Au fond d'un puits (Yûsuf 12:15)."},
+    {q:"Qu'a fait Yûsuf avec ses frères à la fin ?",o:["Il est parti en voyage","Il leur a pardonné","Il leur a raconté un rêve"],a:1,e:"Il leur a pardonné (Yûsuf 12:92)."}]},
+
+{id:"sulayman",cat:"k1",ar:"سُلَيْمَانُ وَالنَّمْلَةُ",fr:"Sulaymân et la fourmi",sub:"Le prophète Sulaymân (paix sur lui)",cov:"ant",
+ p:[{sc:"palace",t:"Allah (Subhânahu wa Ta'âlâ) donna au prophète Sulaymân (paix sur lui) un grand royaume et beaucoup de science.",s:"An-Naml 27:15-16"},
+  {sc:"birds",t:"Sulaymân comprenait le langage des oiseaux.",s:"An-Naml 27:16"},
+  {sc:"birds",t:"Son armée était faite d'hommes, de djinns et d'oiseaux, bien rangés.",s:"An-Naml 27:17"},
+  {sc:"valley",t:"Un jour, ils arrivèrent à la vallée des fourmis.",s:"An-Naml 27:18"},
+  {sc:"ant",t:"Une fourmi dit : « Ô fourmis, entrez dans vos maisons, pour que Sulaymân et son armée ne vous écrasent pas sans s'en rendre compte ! »",s:"An-Naml 27:18"},
+  {sc:"anthill",t:"Sulaymân sourit en entendant ses paroles. Il fit attention à ne pas les écraser.",s:"An-Naml 27:19"},
+  {sc:"sunrise",t:"Puis il remercia Allah :",ar:"رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ",tr:"Rabbi awzi'nî an ashkura ni'mataka-llatî an'amta 'alayya",fr2:"« Seigneur, aide-moi à Te remercier pour les bienfaits que Tu m'as donnés. »",s:"An-Naml 27:19 (extrait)"}],
+ le:"Je fais attention aux petites bêtes, et je remercie Allah.",
+ w:{w:"شُكْر",f:"shukr",d:"Remercier. Sulaymân a remercié Allah pour Ses bienfaits.",pg:7},
+ q:[{q:"Qu'a dit la fourmi aux autres fourmis ?",o:["« Venez voir l'armée ! »","« Cherchez à manger ! »","« Entrez dans vos maisons ! »"],a:2,e:"An-Naml 27:18."},
+    {q:"Qu'a fait Sulaymân après avoir entendu la fourmi ?",o:["Il a souri et remercié Allah","Il a construit un palais","Il a planté un arbre"],a:0,e:"An-Naml 27:19."}]},
+
+/* ---------- Bonnes manières (adab) ---------- */
+{id:"bismillah",cat:"k2",ar:"بِسْمِ اللَّهِ",fr:"Je dis Bismillah",sub:"Les bonnes manières à table",cov:"plate",
+ p:[{sc:"house",t:"'Umar ibn Abî Salama (qu'Allah l'agrée) était un petit garçon. Il vivait dans la maison du Prophète ﷺ.",s:"Al-Bukhârî 5376"},
+  {sc:"plate",t:"Un jour, à table, sa main allait partout dans le grand plat.",s:"Al-Bukhârî 5376 ; Muslim 2022"},
+  {sc:"plate",t:"Le Prophète ﷺ lui dit avec douceur :",ar:"يَا غُلَامُ، سَمِّ اللَّهَ، وَكُلْ بِيَمِينِكَ، وَكُلْ مِمَّا يَلِيكَ",tr:"Yâ ghulâm, sammi-Llâh, wa kul bi-yamînik, wa kul mimmâ yalîk",fr2:"« Ô garçon, dis Bismillah, mange de ta main droite, et mange ce qui est devant toi. »",s:"Al-Bukhârî 5376 ; Muslim 2022 (sahîh)"},
+  {sc:"dates",t:"'Umar a raconté plus tard : « Depuis ce jour, j'ai toujours mangé de cette façon. »",s:"Al-Bukhârî 5376"},
+  {sc:"lantern",t:"Et si j'oublie au début du repas ? Je dis dès que je m'en souviens :",ar:"بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ",tr:"Bismi-Llâhi awwalahu wa âkhirahu",fr2:"« Au nom d'Allah, au début et à la fin. »",s:"Abû Dâwûd 3767 ; At-Tirmidhî 1858 (sahîh selon Al-Albânî)"},
+  {sc:"door",t:"Avant de manger, avant de commencer quelque chose de bien : je dis Bismillah, au nom d'Allah (Subhânahu wa Ta'âlâ).",s:"Conseil tiré des hadiths ci-dessus"}],
+ le:"Je dis Bismillah, je mange de la main droite, et je prends ce qui est devant moi.",
+ w:{w:"بِسْمِ اللَّهِ",f:"bismillah",d:"« Au nom d'Allah. » On le dit avant de manger et avant de commencer.",pg:3},
+ q:[{q:"Avec quelle main mange-t-on ?",o:["La main gauche","La main droite","N'importe laquelle"],a:1,e:"« Mange de ta main droite » (Al-Bukhârî 5376)."},
+    {q:"Que dire si on a oublié Bismillah au début ?",o:["Bismillâhi awwalahu wa âkhirahu","Rien, c'est trop tard","Au revoir"],a:0,e:"Abû Dâwûd 3767."}]},
+
+{id:"verite",cat:"k2",ar:"الصِّدْقُ",fr:"Je dis la vérité",sub:"La sincérité",cov:"heart",
+ p:[{sc:"house",t:"Un jour, une maman appela son petit garçon : « Viens, je vais te donner quelque chose ! »",s:"Abû Dâwûd 4991"},
+  {sc:"dates",t:"Le Prophète ﷺ était là. Il lui demanda : « Que voulais-tu lui donner ? » Elle répondit : « Une datte. »",s:"Abû Dâwûd 4991"},
+  {sc:"heart",t:"Le Prophète ﷺ dit : « Si tu ne lui avais rien donné, cela aurait été compté comme un mensonge. »",s:"Abû Dâwûd 4991 (hasan selon Al-Albânî)"},
+  {sc:"lantern",t:"Même pour un petit enfant, même pour rire, on ne ment pas.",s:"Leçon tirée du hadith"},
+  {sc:"path2",t:"Le Prophète ﷺ a dit :",ar:"إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ",tr:"Inna-s-sidqa yahdî ila-l-birr, wa inna-l-birra yahdî ila-l-janna",fr2:"« La vérité mène à la bonté, et la bonté mène au Paradis. »",s:"Al-Bukhârî 6094 ; Muslim 2607"},
+  {sc:"sunrise",t:"Quand je fais une bêtise, je dis la vérité, même si c'est difficile. La vérité rend le cœur tranquille.",s:"Conseil tiré des hadiths ci-dessus"}],
+ le:"Je dis toujours la vérité, même pour rire.",
+ w:{w:"صِدْق",f:"sidq",d:"La sincérité, dire la vérité.",pg:5},
+ q:[{q:"Qu'est-ce que la maman voulait donner à son fils ?",o:["Un jouet","Une datte","Un livre"],a:1,e:"Une datte (Abû Dâwûd 4991)."},
+    {q:"Où mène la vérité, selon le hadith ?",o:["À la bonté, puis au Paradis","À la tristesse","À la fatigue"],a:0,e:"Al-Bukhârî 6094."}]},
+
+{id:"parents",cat:"k2",ar:"بِرُّ الْوَالِدَيْنِ",fr:"J'aide mes parents",sub:"La bonté envers les parents",cov:"house",
+ p:[{sc:"house",t:"Allah (Subhânahu wa Ta'âlâ) ordonne d'être bon avec ses parents.",s:"Al-Isrâ' 17:23"},
+  {sc:"flowers",t:"Il ne faut même pas leur dire « ouf ». On leur parle avec des mots doux et respectueux.",s:"Al-Isrâ' 17:23"},
+  {sc:"mosque",t:"On demanda au Prophète ﷺ : « Quelle est la meilleure action auprès d'Allah ? » Il répondit : « La prière à son heure. » « Et ensuite ? » « La bonté envers les parents. »",s:"Al-Bukhârî 527 ; Muslim 85"},
+  {sc:"heart",t:"Un homme demanda : « Qui mérite le plus ma bonne compagnie ? » Le Prophète ﷺ répondit : « Ta mère », trois fois, puis : « Ton père. »",s:"Al-Bukhârî 5971 ; Muslim 2548"},
+  {sc:"basket",t:"J'aide mes parents : je range mes affaires, je porte les courses, je réponds quand ils m'appellent.",s:"Conseil tiré des textes ci-dessus"},
+  {sc:"moon",t:"Le soir, je fais dou'a pour eux :",ar:"رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",tr:"Rabbi-rhamhumâ kamâ rabbayânî saghîrâ",fr2:"« Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit. »",s:"Al-Isrâ' 17:24 (extrait)"}],
+ le:"Je parle avec douceur à mes parents, je les aide et je fais dou'a pour eux.",
+ w:{w:"بِرّ",f:"birr",d:"La bonté, surtout envers les parents.",pg:3},
+ q:[{q:"Quel mot ne faut-il même pas dire à ses parents ?",o:["« Merci »","« Ouf »","« Bonjour »"],a:1,e:"Al-Isrâ' 17:23."},
+    {q:"Qui mérite le plus notre bonne compagnie ?",o:["Notre mère","Nos amis","Nos voisins"],a:0,e:"« Ta mère », trois fois, puis « ton père » (Al-Bukhârî 5971)."}]},
+
+{id:"partage",cat:"k2",ar:"الصَّدَقَةُ",fr:"Je partage",sub:"Donner et partager",cov:"share",
+ p:[{sc:"heart",t:"Le Prophète ﷺ a dit : « Aucun de vous n'est vraiment croyant tant qu'il n'aime pas pour son frère ce qu'il aime pour lui-même. »",s:"Al-Bukhârî 13 ; Muslim 45"},
+  {sc:"share",t:"Il a dit aussi : « Le repas de deux personnes suffit pour trois, et le repas de trois suffit pour quatre. »",s:"Al-Bukhârî 5392 ; Muslim 2058"},
+  {sc:"dates",t:"Et encore : « Protégez-vous du Feu, même en donnant une moitié de datte. » Même un petit don compte.",s:"Al-Bukhârî 1417 ; Muslim 1016"},
+  {sc:"medina",t:"À Médine, les Ansâr partageaient leurs maisons et leurs biens avec les croyants venus de La Mecque, même quand ils avaient peu.",s:"Al-Hashr 59:9"},
+  {sc:"smile",t:"Le Prophète ﷺ a dit : « Ton sourire à ton frère est une aumône. »",s:"At-Tirmidhî 1956 (hasan)"},
+  {sc:"basket",t:"Je partage mon goûter, je prête mes jouets, et je souris : tout cela, c'est de la sadaqa.",s:"Conseil tiré des hadiths ci-dessus"}],
+ le:"Je partage avec les autres ce que j'aime pour moi.",
+ w:{w:"صَدَقَة",f:"sadaqa",d:"L'aumône : donner pour Allah, même un sourire.",pg:5},
+ q:[{q:"Le repas de deux personnes suffit pour combien ?",o:["Pour une","Pour trois","Pour dix"],a:1,e:"Al-Bukhârî 5392."},
+    {q:"Qu'est-ce qui est aussi une aumône, selon le hadith ?",o:["Sourire à son frère","Garder tout pour soi","Dormir longtemps"],a:0,e:"At-Tirmidhî 1956."}]},
+
+{id:"salam",cat:"k2",ar:"السَّلَامُ",fr:"Je dis As-salâmu 'alaykum",sub:"Saluer avec le salam",cov:"door",
+ p:[{sc:"door",t:"Le Prophète ﷺ a dit : « Voulez-vous que je vous indique une chose qui vous fera vous aimer les uns les autres ? Répandez le salam entre vous. »",s:"Muslim 54"},
+  {sc:"door",t:"On dit :",ar:"السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ",tr:"As-salâmu 'alaykum wa rahmatu-Llâhi wa barakâtuh",fr2:"« Que la paix soit sur vous, ainsi que la miséricorde d'Allah et Ses bénédictions. »",s:"Abû Dâwûd 5195 ; At-Tirmidhî 2689"},
+  {sc:"stars3",t:"Plus on dit le salam en entier, plus la récompense est grande : dix, vingt, puis trente bonnes actions.",s:"Abû Dâwûd 5195 ; At-Tirmidhî 2689 (sahîh)"},
+  {sc:"path2",t:"Le plus petit salue le plus grand, celui qui marche salue celui qui est assis, et le petit groupe salue le grand groupe.",s:"Al-Bukhârî 6231"},
+  {sc:"birds",t:"Quand on me salue, je réponds de la même façon, ou avec une salutation encore plus belle.",s:"An-Nisâ' 4:86"},
+  {sc:"house",t:"En entrant à la maison, je dis aussi le salam.",s:"An-Nûr 24:61"}],
+ le:"Je dis le salam à ceux que je connais et à ceux que je ne connais pas.",
+ w:{w:"سَلَام",f:"salâm",d:"La paix. C'est aussi un des noms d'Allah : As-Salâm.",pg:2},
+ q:[{q:"Qui salue en premier ?",o:["Celui qui est assis","Celui qui marche","Personne"],a:1,e:"Celui qui marche salue celui qui est assis (Al-Bukhârî 6231)."},
+    {q:"Comment répondre à un salam ?",o:["Ne rien dire","De la même façon ou mieux","Seulement sourire"],a:1,e:"An-Nisâ' 4:86."}]},
+
+{id:"propre",cat:"k2",ar:"النَّظَافَةُ",fr:"Je suis propre",sub:"La propreté",cov:"drops",
+ p:[{sc:"drops",t:"Le Prophète ﷺ a dit : « La purification est la moitié de la foi. »",s:"Muslim 223"},
+  {sc:"dawn",t:"Quand je me réveille, je me lave les mains trois fois avant de les mettre dans un récipient.",s:"Al-Bukhârî 162 ; Muslim 278"},
+  {sc:"siwak",t:"Le Prophète ﷺ aimait le siwâk, le petit bâton pour nettoyer les dents. Il l'utilisait souvent, surtout avant la prière.",s:"Al-Bukhârî 887 ; Muslim 252"},
+  {sc:"drops",t:"Couper ses ongles fait partie de la belle nature (al-fitra) que le Prophète ﷺ a enseignée.",s:"Al-Bukhârî 5889 ; Muslim 257"},
+  {sc:"mosque",t:"Avant la prière, je fais les ablutions (al-wudû'), comme Allah (Subhânahu wa Ta'âlâ) l'a ordonné.",s:"Al-Mâ'ida 5:6"},
+  {sc:"flowers",t:"Je garde mon corps, mes habits et ma chambre propres. C'est une partie de ma foi.",s:"Conseil tiré des hadiths ci-dessus"}],
+ le:"Je me lave les mains, je me brosse les dents et je garde mes affaires propres.",
+ w:{w:"طَهَارَة",f:"tahâra",d:"La propreté et la purification.",pg:1},
+ q:[{q:"La purification est quelle partie de la foi ?",o:["La moitié","Un tout petit bout","Rien du tout"],a:0,e:"Muslim 223."},
+    {q:"Avec quoi le Prophète ﷺ se nettoyait-il les dents ?",o:["Une plume","Le siwâk","Du sable"],a:1,e:"Al-Bukhârî 887."}]},
+
+/* ---------- Vie du Prophète ﷺ ---------- */
+{id:"enfants",cat:"k3",ar:"النَّبِيُّ ﷺ وَالْأَطْفَالُ",fr:"Le Prophète ﷺ et les enfants",sub:"La douceur du Prophète ﷺ",cov:"birdcage",
+ p:[{sc:"house",t:"Anas (qu'Allah l'agrée) a servi le Prophète ﷺ quand il était enfant, pendant dix ans. Il a raconté : « Il ne m'a jamais dit ouf. »",s:"Al-Bukhârî 6038 ; Muslim 2309"},
+  {sc:"birdcage",t:"Un petit garçon, Abû 'Umayr (qu'Allah l'agrée), avait un petit oiseau. Le Prophète ﷺ lui demandait en souriant : « Ô Abû 'Umayr, qu'est devenu ton petit oiseau ? »",s:"Al-Bukhârî 6129 ; Muslim 2150"},
+  {sc:"path2",t:"Quand le Prophète ﷺ passait près des enfants, il les saluait avec le salam.",s:"Al-Bukhârî 6247 ; Muslim 2168"},
+  {sc:"heart",t:"Il embrassait ses petits-fils Al-Hasan et Al-Husayn (qu'Allah les agrée). Il disait : « Celui qui n'est pas miséricordieux, on ne lui fait pas miséricorde. »",s:"Al-Bukhârî 5997 ; Muslim 2318"},
+  {sc:"mosque",t:"Il priait parfois en portant sa petite-fille Umâma (qu'Allah l'agrée). Quand il se prosternait, il la posait doucement.",s:"Al-Bukhârî 516 ; Muslim 543"},
+  {sc:"sunrise",t:"Le Prophète ﷺ était doux et gentil avec les enfants. Je suis doux moi aussi avec les plus petits.",s:"Leçon tirée des hadiths ci-dessus"}],
+ le:"Je suis doux et gentil avec les plus petits que moi.",
+ w:{w:"رَحْمَة",f:"rahma",d:"La miséricorde, la douceur envers les autres.",pg:4},
+ q:[{q:"Pendant combien d'années Anas a-t-il servi le Prophète ﷺ ?",o:["Un an","Dix ans","Cinquante ans"],a:1,e:"Dix ans (Al-Bukhârî 6038)."},
+    {q:"Qu'avait le petit Abû 'Umayr ?",o:["Un petit oiseau","Un chat","Un cheval"],a:0,e:"Al-Bukhârî 6129."}]},
+
+{id:"amin",cat:"k3",ar:"الْأَمِينُ",fr:"Al-Amîn, le digne de confiance",sub:"Avant la révélation",cov:"kaaba",
+ p:[{sc:"mecca",t:"Avant de devenir prophète, Muhammad ﷺ était connu à La Mecque pour son honnêteté. On l'appelait Al-Amîn : le digne de confiance.",s:"Sîra d'Ibn Hishâm ; Musnad Ahmad, hadith d'As-Sâ'ib ibn 'Abdillâh"},
+  {sc:"chest",t:"Les gens lui confiaient leurs objets précieux à garder, car ils savaient qu'il les rendrait toujours.",s:"Sîra d'Ibn Hishâm"},
+  {sc:"kaaba",t:"Un jour, les tribus reconstruisirent la Ka'ba. Elles se disputèrent : qui allait poser la Pierre noire à sa place ?",s:"Musnad Ahmad, hadith d'As-Sâ'ib ibn 'Abdillâh (hasan, à vérifier)"},
+  {sc:"cloth",t:"Muhammad ﷺ posa la pierre sur un grand tissu. Chaque tribu tint un coin, et tous la soulevèrent ensemble. Puis il la mit à sa place.",s:"Musnad Ahmad, hadith d'As-Sâ'ib ibn 'Abdillâh (hasan, à vérifier)"},
+  {sc:"mountain",t:"Plus tard, il demanda aux gens : « Si je vous disais qu'une armée arrive, me croiriez-vous ? » Ils répondirent : « Nous ne t'avons jamais entendu mentir. »",s:"Al-Bukhârî 4770 ; Muslim 208"},
+  {sc:"chest",t:"Même ceux qui ne croyaient pas en son message lui faisaient confiance.",s:"Sîra d'Ibn Hishâm"}],
+ le:"Je rends ce qu'on me prête, et je tiens mes promesses.",
+ w:{w:"أَمَانَة",f:"amâna",d:"La confiance : bien garder ce qu'on nous confie et le rendre.",pg:2},
+ q:[{q:"Que veut dire Al-Amîn ?",o:["Le plus fort","Le digne de confiance","Le plus riche"],a:1,e:"Al-Amîn : le digne de confiance."},
+    {q:"Comment a-t-il réglé la dispute de la Pierre noire ?",o:["Avec un grand tissu tenu par toutes les tribus","En tirant au sort","En attendant le lendemain"],a:0,e:"Musnad Ahmad, hadith d'As-Sâ'ib ibn 'Abdillâh."}]},
+
+{id:"hira",cat:"k3",ar:"غَارُ حِرَاءٍ",fr:"La grotte de Hirâ'",sub:"Le début de la révélation",cov:"cave",
+ p:[{sc:"mountain",t:"Avant la révélation, le Prophète ﷺ aimait se retirer dans la grotte de Hirâ', sur une montagne près de La Mecque, pour adorer Allah (Subhânahu wa Ta'âlâ).",s:"Al-Bukhârî 3 ; Muslim 160"},
+  {sc:"cave",t:"Un jour, l'ange Jibrîl (paix sur lui) vint à lui et dit : « Lis ! »",s:"Al-Bukhârî 3"},
+  {sc:"cave",t:"Le Prophète ﷺ répondit : « Je ne sais pas lire. »",s:"Al-Bukhârî 3"},
+  {sc:"book",t:"Jibrîl lui récita les premiers versets du Coran :",ar:"اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ",tr:"Iqra' bismi Rabbika-lladhî khalaq",fr2:"« Lis, au nom de ton Seigneur qui a créé. »",s:"Al-'Alaq 96:1"},
+  {sc:"house",t:"Il rentra chez son épouse Khadîja (qu'Allah l'agrée). Elle le rassura : « Allah ne t'abandonnera jamais : tu es bon avec ta famille et tu aides ceux qui sont dans le besoin. »",s:"Al-Bukhârî 3"},
+  {sc:"book",t:"Le premier mot du Coran est « Lis ! ». Apprendre est très important en islam.",s:"Al-'Alaq 96:1-5"}],
+ le:"J'aime lire et apprendre, au nom d'Allah.",
+ w:{w:"اقْرَأْ",f:"iqra'",d:"« Lis ! » Le premier mot du Coran révélé.",pg:4},
+ q:[{q:"Quel est le premier mot du Coran révélé ?",o:["« Lis ! »","« Mange ! »","« Dors ! »"],a:0,e:"Al-'Alaq 96:1."},
+    {q:"Qui a rassuré le Prophète ﷺ en rentrant ?",o:["Abû Bakr","Khadîja","Anas"],a:1,e:"Son épouse Khadîja, qu'Allah l'agrée (Al-Bukhârî 3)."}]},
+
+{id:"hijra",cat:"k3",ar:"الْهِجْرَةُ",fr:"L'Hégire vers Médine",sub:"Le grand voyage",cov:"night",
+ p:[{sc:"mecca",t:"À La Mecque, les croyants étaient maltraités. Allah (Subhânahu wa Ta'âlâ) leur permit de partir vers Médine.",s:"Al-Bukhârî 3905"},
+  {sc:"night",t:"Le Prophète ﷺ partit pendant la nuit avec son ami Abû Bakr (qu'Allah l'agrée).",s:"Al-Bukhârî 3905"},
+  {sc:"cave",t:"Ils se cachèrent trois nuits dans la grotte de Thawr.",s:"Al-Bukhârî 3905"},
+  {sc:"cave",t:"Les ennemis arrivèrent tout près de la grotte. Abû Bakr eut peur pour le Prophète ﷺ.",s:"Al-Bukhârî 3653 ; Muslim 2381"},
+  {sc:"cave",t:"Le Prophète ﷺ lui dit :",ar:"لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا",tr:"Lâ tahzan, inna-Llâha ma'anâ",fr2:"« Ne t'attriste pas, Allah est avec nous » : c'est-à-dire qu'Allah les protégeait et les soutenait.",s:"At-Tawba 9:40 (extrait)"},
+  {sc:"medina",t:"Ils arrivèrent à Médine. Les gens de Médine les accueillirent avec une grande joie.",s:"Al-Bukhârî 3906 et 3911"}],
+ le:"Quand j'ai peur, je me rappelle qu'Allah protège les croyants.",
+ w:{w:"هِجْرَة",f:"hijra",d:"L'émigration : partir d'un endroit vers un autre pour Allah.",pg:1},
+ q:[{q:"Avec qui le Prophète ﷺ a-t-il fait l'Hégire ?",o:["Abû Bakr","Anas","Khadîja"],a:0,e:"Avec Abû Bakr, qu'Allah l'agrée (Al-Bukhârî 3905)."},
+    {q:"Où se sont-ils cachés ?",o:["Dans la grotte de Thawr","Dans un bateau","Dans un puits"],a:0,e:"Al-Bukhârî 3905."}]},
+
+{id:"mosquee",cat:"k3",ar:"مَسْجِدُ الْمَدِينَةِ",fr:"La mosquée de Médine",sub:"Construire ensemble",cov:"mosque",
+ p:[{sc:"camel",t:"À Médine, la chamelle du Prophète ﷺ s'agenouilla à un endroit. C'est là qu'il décida de construire la mosquée.",s:"Al-Bukhârî 3906"},
+  {sc:"palms",t:"Le terrain appartenait à deux orphelins. Le Prophète ﷺ le leur acheta.",s:"Al-Bukhârî 3906"},
+  {sc:"bricks",t:"Il porta lui-même les briques avec les Compagnons (qu'Allah les agrée), en récitant des vers avec eux.",s:"Al-Bukhârî 428 et 3906"},
+  {sc:"palms",t:"Les piliers étaient des troncs de palmiers, et le toit était fait de branches de palmiers.",s:"Al-Bukhârî 446"},
+  {sc:"trunk",t:"Plus tard, on lui fit une chaire (minbar). Le tronc sur lequel il s'appuyait pour parler se mit à gémir, jusqu'à ce que le Prophète ﷺ vienne près de lui.",s:"Al-Bukhârî 3583"},
+  {sc:"mosque",t:"La mosquée était un lieu pour prier, apprendre et se retrouver. On y entre avec respect.",s:"Leçon tirée des hadiths ci-dessus"}],
+ le:"J'aide les autres à faire le bien, comme le Prophète ﷺ portait les briques.",
+ w:{w:"مَسْجِد",f:"masjid",d:"La mosquée : le lieu où l'on se prosterne pour Allah.",pg:6},
+ q:[{q:"Avec quoi était fait le toit de la mosquée ?",o:["Des branches de palmiers","Du verre","Des pierres précieuses"],a:0,e:"Al-Bukhârî 446."},
+    {q:"Qui portait les briques avec les Compagnons ?",o:["Personne","Le Prophète ﷺ lui-même","Seulement les enfants"],a:1,e:"Al-Bukhârî 428."}]},
+
+{id:"animaux",cat:"k3",ar:"الرِّفْقُ بِالْحَيَوَانِ",fr:"La bonté envers les animaux",sub:"Les animaux aussi comptent",cov:"dogwell",
+ p:[{sc:"desert",t:"Le Prophète ﷺ raconta l'histoire d'un homme qui marchait sur une route. Il avait très soif.",s:"Al-Bukhârî 2363 ; Muslim 2244"},
+  {sc:"well",t:"Il trouva un puits, descendit et but. En remontant, il vit un chien qui avait tellement soif qu'il léchait la terre mouillée.",s:"Al-Bukhârî 2363"},
+  {sc:"dogwell",t:"L'homme redescendit, remplit sa chaussure d'eau et fit boire le chien. Allah (Subhânahu wa Ta'âlâ) le récompensa et lui pardonna.",s:"Al-Bukhârî 2363 ; Muslim 2244"},
+  {sc:"birdnest",t:"Un jour, des Compagnons prirent les deux petits d'un oiseau. La maman tournait autour, inquiète. Le Prophète ﷺ dit : « Rendez-lui ses petits ! »",s:"Abû Dâwûd 2675 (sahîh)"},
+  {sc:"camel",t:"Un chameau fatigué vint vers le Prophète ﷺ. Il dit à son propriétaire de bien le nourrir et de ne pas le fatiguer.",s:"Abû Dâwûd 2549 (sahîh)"},
+  {sc:"flowers",t:"Le Prophète ﷺ a dit : « Pour tout être vivant, il y a une récompense. »",s:"Al-Bukhârî 2363"}],
+ le:"Je donne à boire et à manger aux animaux, et je ne leur fais pas de mal.",
+ w:{w:"رِفْق",f:"rifq",d:"La douceur et la gentillesse.",pg:6},
+ q:[{q:"Comment l'homme a-t-il fait boire le chien ?",o:["Avec sa chaussure remplie d'eau","Avec un seau en or","Il ne l'a pas fait boire"],a:0,e:"Al-Bukhârî 2363."},
+    {q:"Qu'a demandé le Prophète ﷺ pour la maman oiseau ?",o:["Construire une cage","Lui rendre ses petits","Donner les petits au voisin"],a:1,e:"Abû Dâwûd 2675."}]},
+
+/* ---------- Dou'a du quotidien ---------- */
+{id:"manger",cat:"k4",ar:"دُعَاءُ الطَّعَامِ",fr:"Avant de manger",sub:"Les dou'a du repas",cov:"plate",
+ p:[{sc:"plate",t:"C'est l'heure du repas. Le plat sent bon ! Avant de commencer, je dis :",ar:"بِسْمِ اللَّهِ",tr:"Bismi-Llâh",fr2:"« Au nom d'Allah. »",s:"Al-Bukhârî 5376 ; Muslim 2022"},
+  {sc:"plate",t:"Je mange de la main droite, et je prends ce qui est devant moi.",s:"Al-Bukhârî 5376"},
+  {sc:"dates",t:"Le Prophète ﷺ ne critiquait jamais un plat : s'il l'aimait, il le mangeait, sinon il le laissait.",s:"Al-Bukhârî 5409 ; Muslim 2064"},
+  {sc:"wheat",t:"Toute cette nourriture vient d'Allah (Subhânahu wa Ta'âlâ). C'est Lui qui fait pousser le blé et les dattes.",s:"'Abasa 80:24-31"},
+  {sc:"lantern",t:"À la fin du repas, je remercie Allah :",ar:"الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَٰذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",tr:"Al-hamdu li-Llâhi-lladhî at'amanî hâdhâ wa razaqanîhi min ghayri hawlin minnî wa lâ quwwa",fr2:"« Louange à Allah qui m'a donné ce repas et me l'a accordé, sans force ni pouvoir de ma part. »",s:"Abû Dâwûd 4023 ; At-Tirmidhî 3458 (hasan)"}],
+ le:"Je dis Bismillah au début et Al-hamdu li-Llâh à la fin.",
+ w:{w:"الْحَمْدُ لِلَّهِ",f:"al-hamdu li-Llâh",d:"« Louange à Allah. » On le dit pour remercier Allah.",pg:5},
+ q:[{q:"Que dit-on avant de manger ?",o:["Bismillah","Bonne nuit","Âmîn"],a:0,e:"Al-Bukhârî 5376."},
+    {q:"Que faisait le Prophète ﷺ s'il n'aimait pas un plat ?",o:["Il le gardait pour le lendemain","Il le laissait sans critiquer","Il l'échangeait au marché"],a:1,e:"Al-Bukhârî 5409."}]},
+
+{id:"dormir",cat:"k4",ar:"دُعَاءُ النَّوْمِ",fr:"Avant de dormir",sub:"Les dou'a du coucher",cov:"moon",
+ p:[{sc:"moon",t:"La nuit est tombée. C'est l'heure de dormir. Le Prophète ﷺ se couchait sur le côté droit.",s:"Al-Bukhârî 247 ; Muslim 2710"},
+  {sc:"book",t:"Le soir, il récitait les trois dernières sourates (Al-Ikhlâs, Al-Falaq, An-Nâs), soufflait dans ses mains et les passait sur son corps.",s:"Al-Bukhârî 5017"},
+  {sc:"stars3",t:"Celui qui récite Âyat al-Kursî en se couchant est protégé toute la nuit.",s:"Al-Bukhârî 2311"},
+  {sc:"moon",t:"Puis je dis :",ar:"بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",tr:"Bismika-Llâhumma amûtu wa ahyâ",fr2:"« C'est en Ton nom, ô Allah, que je meurs et que je vis. »",s:"Al-Bukhârî 6324"},
+  {sc:"dark",t:"Le sommeil ressemble à une petite mort, et le réveil à un retour à la vie. Allah (Subhânahu wa Ta'âlâ) reprend les âmes pendant le sommeil et les rend au réveil.",s:"Az-Zumar 39:42"}],
+ le:"Je me couche sur le côté droit et je dis ma dou'a avant de dormir.",
+ w:{w:"نَوْم",f:"nawm",d:"Le sommeil.",pg:4},
+ q:[{q:"Sur quel côté le Prophète ﷺ se couchait-il ?",o:["Le côté droit","Le côté gauche","Sur le ventre"],a:0,e:"Al-Bukhârî 247."},
+    {q:"Quelle dou'a dit-on avant de dormir ?",o:["Bismika-Llâhumma amûtu wa ahyâ","Bismillâhi awwalahu wa âkhirahu","Allâhumma sayyiban nâfi'â"],a:0,e:"Al-Bukhârî 6324."}]},
+
+{id:"sortir",cat:"k4",ar:"دُعَاءُ الْخُرُوجِ",fr:"En sortant de la maison",sub:"La dou'a de la sortie",cov:"door",
+ p:[{sc:"house",t:"C'est le matin. Je mets mes chaussures pour aller à l'école. Je commence par le pied droit.",s:"Al-Bukhârî 5856 ; Muslim 2097"},
+  {sc:"door",t:"Avant de sortir, je dis :",ar:"بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",tr:"Bismi-Llâh, tawakkaltu 'ala-Llâh, lâ hawla wa lâ quwwata illâ bi-Llâh",fr2:"« Au nom d'Allah, je compte sur Allah. Il n'y a de force et de puissance que par Allah. »",s:"Abû Dâwûd 5095 ; At-Tirmidhî 3426 (sahîh)"},
+  {sc:"path2",t:"Celui qui dit cette dou'a est guidé, protégé et préservé, selon le hadith.",s:"Abû Dâwûd 5095"},
+  {sc:"birds",t:"Sur le chemin, je dis le salam aux gens, et je fais attention aux autres.",s:"Muslim 54"},
+  {sc:"house",t:"En rentrant, j'entre en disant Bismillah et As-salâmu 'alaykum.",s:"Muslim 2018 ; An-Nûr 24:61"}],
+ le:"Je dis ma dou'a en sortant et le salam en rentrant.",
+ w:{w:"تَوَكَّلْتُ",f:"tawakkaltu",d:"« Je compte sur Allah. »",pg:2},
+ q:[{q:"Avec quel pied commence-t-on à mettre ses chaussures ?",o:["Le droit","Le gauche","Peu importe"],a:0,e:"Al-Bukhârî 5856."},
+    {q:"Que veut dire « tawakkaltu 'ala-Llâh » ?",o:["Je compte sur Allah","Je vais dormir","J'ai faim"],a:0,e:"Abû Dâwûd 5095."}]},
+
+{id:"pluie",cat:"k4",ar:"دُعَاءُ الْمَطَرِ",fr:"Quand il pleut",sub:"La dou'a de la pluie",cov:"rain",
+ p:[{sc:"clouds",t:"Des nuages gris arrivent dans le ciel. Allah (Subhânahu wa Ta'âlâ) envoie les vents qui poussent les nuages.",s:"Ar-Rûm 30:48"},
+  {sc:"rain",t:"Il pleut ! Quand le Prophète ﷺ voyait la pluie, il disait :",ar:"اللَّهُمَّ صَيِّبًا نَافِعًا",tr:"Allâhumma sayyiban nâfi'â",fr2:"« Ô Allah, fais que ce soit une pluie utile. »",s:"Al-Bukhârî 1032"},
+  {sc:"rain",t:"Le Prophète ﷺ laissait parfois la pluie tomber sur lui, car elle vient tout juste d'Allah.",s:"Muslim 898"},
+  {sc:"garden",t:"Grâce à la pluie, Allah fait pousser les plantes, les fleurs et les fruits.",s:"Qâf 50:9"},
+  {sc:"rainbow",t:"Après la pluie, on dit :",ar:"مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ",tr:"Mutirnâ bi-fadli-Llâhi wa rahmatih",fr2:"« Nous avons reçu la pluie par la grâce d'Allah et Sa miséricorde. »",s:"Al-Bukhârî 846 ; Muslim 71"}],
+ le:"Quand il pleut, je fais dou'a : c'est un bon moment pour demander à Allah.",
+ w:{w:"مَطَر",f:"matar",d:"La pluie.",pg:2},
+ q:[{q:"Que dit-on quand il pleut ?",o:["Allâhumma sayyiban nâfi'â","Bismika-Llâhumma amûtu wa ahyâ","Rien"],a:0,e:"Al-Bukhârî 1032."},
+    {q:"Grâce à la pluie, qu'est-ce qui pousse ?",o:["Les plantes et les fruits","Les cailloux","Les maisons"],a:0,e:"Qâf 50:9."}]},
+
+{id:"reveil",cat:"k4",ar:"دُعَاءُ الِاسْتِيقَاظِ",fr:"Au réveil",sub:"La dou'a du matin",cov:"dawn",
+ p:[{sc:"dawn",t:"Le soleil se lève. Je me réveille ! La première chose que je dis :",ar:"الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",tr:"Al-hamdu li-Llâhi-lladhî ahyânâ ba'da mâ amâtanâ wa ilayhi-n-nushûr",fr2:"« Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c'est vers Lui que sera la résurrection. »",s:"Al-Bukhârî 6312"},
+  {sc:"siwak",t:"Le Prophète ﷺ se nettoyait les dents avec le siwâk quand il se levait la nuit.",s:"Al-Bukhârî 245 ; Muslim 255"},
+  {sc:"drops",t:"Je me lave les mains trois fois avant de les mettre dans un récipient.",s:"Muslim 278"},
+  {sc:"mosque",t:"Puis je fais mes ablutions et je prie la prière de l'aube (al-fajr).",s:"Al-Mâ'ida 5:6"},
+  {sc:"sunrise",t:"Chaque matin est un cadeau d'Allah (Subhânahu wa Ta'âlâ). Je commence ma journée en Le remerciant.",s:"Leçon tirée du hadith"}],
+ le:"Je commence ma journée en disant Al-hamdu li-Llâh.",
+ w:{w:"صَبَاح",f:"sabâh",d:"Le matin.",pg:1},
+ q:[{q:"Quel est le premier mot de la dou'a du réveil ?",o:["Al-hamdu li-Llâh","Bismillah","As-salâmu 'alaykum"],a:0,e:"Al-Bukhârî 6312."},
+    {q:"Combien de fois se lave-t-on les mains au réveil ?",o:["Une fois","Trois fois","Dix fois"],a:1,e:"Muslim 278."}]},
+
+{id:"entrermosquee",cat:"k4",ar:"دُعَاءُ دُخُولِ الْمَسْجِدِ",fr:"En entrant à la mosquée",sub:"La dou'a de la mosquée",cov:"mosque",
+ p:[{sc:"mosque",t:"Je vais à la mosquée avec mes parents. Je suis propre, et je marche calmement.",s:"Al-Bukhârî 636 ; Muslim 602"},
+  {sc:"door",t:"J'entre avec le pied droit, et je dis :",s2:"Pied droit : Al-Bukhârî (titre de chapitre, d'après Ibn 'Umar) ; Al-Hâkim d'après Anas",ar:"اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",tr:"Allâhumma-ftah lî abwâba rahmatik",fr2:"« Ô Allah, ouvre-moi les portes de Ta miséricorde. »",s:"Muslim 713"},
+  {sc:"lantern",t:"Avant de m'asseoir, je prie deux unités de prière pour saluer la mosquée.",s:"Al-Bukhârî 444 ; Muslim 714"},
+  {sc:"book",t:"Dans la mosquée, je ne cours pas et je ne crie pas. J'écoute et je prie.",s:"Conseil tiré des hadiths"},
+  {sc:"door",t:"En sortant, je mets d'abord le pied gauche, et je dis :",ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ",tr:"Allâhumma innî as'aluka min fadlik",fr2:"« Ô Allah, je Te demande de Ta grâce. »",s:"Muslim 713"}],
+ le:"J'entre à la mosquée avec le pied droit et je dis ma dou'a.",
+ w:{w:"رَحْمَة",f:"rahma",d:"La miséricorde. On demande à Allah d'ouvrir les portes de Sa miséricorde.",pg:2},
+ q:[{q:"Avec quel pied entre-t-on à la mosquée ?",o:["Le pied droit","Le pied gauche","En sautant"],a:0,e:"Al-Bukhârî (titre de chapitre) ; Al-Hâkim, d'après Anas."},
+    {q:"Que fait-on avant de s'asseoir à la mosquée ?",o:["On prie deux unités de prière","On court","On mange"],a:0,e:"Al-Bukhârî 444."}]}
+];
+var SHELVES=[["k1","Histoires des prophètes","cv-k1"],["k2","Bonnes manières (adab)","cv-comp"],["k3","Vie du Prophète ﷺ","cv-sira"],["k4","Dou'a du quotidien","cv-mere"]];
+
+/* ===== Illustrations des livres : paysages, objets, animaux (aucune personne) ===== */
+var SCN=(function(){
+function svg(inner,bg){return '<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="100" fill="'+bg+'"/>'+inner+'</svg>';}
+function wv(y,c){return '<path d="M0 '+y+' Q40 '+(y-8)+' 80 '+y+' T160 '+y+' V100 H0z" fill="'+c+'"/>';}
+function sun(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+(r||10)+'" fill="#F6D36B"/>';}
+function moon(x,y,r){r=r||9;return '<path d="M'+x+' '+(y-r)+' a'+r+' '+r+' 0 1 0 '+r+' '+(r*1.2)+' a'+(r*.8)+' '+(r*.8)+' 0 1 1 -'+r+' -'+(r*1.2)+'z" fill="#F6D36B"/>';}
+function stars(a){return '<g fill="#F6E7B8">'+a.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(p[2]||1.4)+'"/>';}).join('')+'</g>';}
+function ground(y,c){return '<rect y="'+y+'" width="160" height="'+(100-y)+'" fill="'+c+'"/>';}
+function dune(c1,c2){return '<path d="M0 70 Q50 54 100 68 T160 62 V100 H0z" fill="'+c1+'"/><path d="M0 84 Q60 72 160 82 V100 H0z" fill="'+c2+'"/>';}
+function palm(x,y,s){s=s||1;return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 0 q2 -14 0 -26" stroke="#7A5230" stroke-width="3" fill="none"/><path d="M0 -26 q-12 -4 -18 4 M0 -26 q12 -4 18 4 M0 -26 q-8 -10 -16 -8 M0 -26 q8 -10 16 -8 M0 -26 q0 -8 2 -12" stroke="#3E7A3C" stroke-width="3" fill="none" stroke-linecap="round"/></g>';}
+function house(x,y,w,c,r){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(w*.9)+'" fill="'+(c||"#F4EFE3")+'"/><path d="M'+(x-3)+' '+(y+2)+' l'+(w/2+3)+' -'+(w*.5)+' l'+(w/2+3)+' '+(w*.5)+'z" fill="'+(r||"#B06A3B")+'"/>';}
+function flat(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+(c||"#EAD9B8")+'"/><rect x="'+(x+w*.35)+'" y="'+(y+h*.45)+'" width="'+(w*.3)+'" height="'+(h*.55)+'" fill="#8B6A45"/>';}
+function boat(x,y,s,rot){return '<g transform="translate('+x+' '+y+') rotate('+(rot||0)+') scale('+(s||1)+')"><path d="M-24 0 h48 l-8 12 h-32z" fill="#8B5A2B"/><path d="M0 -32 v32" stroke="#5A3A1C" stroke-width="2"/><path d="M0 -30 l20 26 h-20z" fill="#F4EFE3"/></g>';}
+function ark(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M-44 0 h88 l-10 16 h-68z" fill="#7A4E26"/><rect x="-24" y="-14" width="48" height="14" fill="#9A6A38"/><path d="M-28 -14 l28 -10 l28 10z" fill="#6E4520"/><g fill="#5A3A1C"><rect x="-16" y="-10" width="6" height="5"/><rect x="-3" y="-10" width="6" height="5"/><rect x="10" y="-10" width="6" height="5"/></g></g>';}
+function cloud(x,y,s,c){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')" fill="'+(c||"#FFFFFF")+'"><ellipse cx="0" cy="0" rx="16" ry="8"/><ellipse cx="12" cy="-4" rx="12" ry="9"/><ellipse cx="-12" cy="2" rx="10" ry="6"/></g>';}
+function flower(x,y,c){return '<g><path d="M'+x+' '+y+' v10" stroke="#4E8A3E" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="3.4" fill="'+c+'"/><circle cx="'+x+'" cy="'+y+'" r="1.4" fill="#F6D36B"/></g>';}
+function bird(x,y,c){return '<path d="M'+(x-6)+' '+y+' q3 -4 6 0 q3 -4 6 0" stroke="'+(c||"#3A2812")+'" stroke-width="1.6" fill="none"/>';}
+function antG(x,y,s){s=s||1;return '<g transform="translate('+x+' '+y+') scale('+s+')" fill="#4A2E16" stroke="#4A2E16"><ellipse cx="0" cy="0" rx="4" ry="3"/><ellipse cx="6" cy="0" rx="3" ry="2.6"/><circle cx="11" cy="-1" r="2.6"/><path d="M2 2 l-3 5 M6 2 l0 5 M9 2 l3 5 M12 -3 l3 -4" stroke-width="1" fill="none"/></g>';}
+function camelG(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')" fill="#B07A45"><ellipse cx="0" cy="-14" rx="18" ry="8"/><ellipse cx="-4" cy="-21" rx="7" ry="6"/><ellipse cx="7" cy="-20" rx="6" ry="5"/><path d="M14 -16 q10 -6 10 -18 l6 -2 q2 4 -2 6 q-2 10 -10 18z"/><rect x="-14" y="-10" width="4" height="18"/><rect x="-6" y="-10" width="4" height="18"/><rect x="6" y="-10" width="4" height="18"/><rect x="12" y="-10" width="4" height="18"/></g>';}
+function dogG(x,y){return '<g transform="translate('+x+' '+y+')" fill="#A0703F"><ellipse cx="0" cy="-8" rx="12" ry="6"/><circle cx="13" cy="-13" r="5"/><path d="M15 -17 l4 -4 l1 6z" fill="#7A5230"/><rect x="-9" y="-4" width="3" height="9"/><rect x="-3" y="-4" width="3" height="9"/><rect x="5" y="-4" width="3" height="9"/><path d="M-12 -10 q-6 -6 -4 -10" stroke="#A0703F" stroke-width="2.4" fill="none"/></g>';}
+function wellG(x,y){return '<g transform="translate('+x+' '+y+')"><rect x="-18" y="-18" width="36" height="22" rx="3" fill="#9C8466"/><path d="M-18 -12 h36 M-18 -4 h36 M-6 -18 v8 M6 -10 v8" stroke="#7E6A50" stroke-width="1"/><rect x="-22" y="-22" width="44" height="6" rx="2" fill="#7E6A50"/><path d="M-16 -22 V-40 H16 V-22" stroke="#5A3A1C" stroke-width="3" fill="none"/><path d="M0 -40 v10" stroke="#5A3A1C"/><rect x="-4" y="-31" width="8" height="6" fill="#8B5A2B"/></g>';}
+function mosqueG(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><rect x="-34" y="-28" width="68" height="28" fill="#F4EFE3"/><path d="M-22 -28 q22 -30 44 0z" fill="#2E8A6E"/><path d="M0 -50 v-6" stroke="#D6A548" stroke-width="2"/><rect x="38" y="-50" width="8" height="50" fill="#F4EFE3"/><path d="M36 -50 l6 -10 l6 10z" fill="#2E8A6E"/><rect x="-8" y="-18" width="16" height="18" rx="8" fill="#7A4E26"/><rect x="-28" y="-20" width="8" height="10" rx="4" fill="#5B8FA8"/><rect x="20" y="-20" width="8" height="10" rx="4" fill="#5B8FA8"/></g>';}
+function kaabaG(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M-22 0 v-38 l8 -4 h36 v38 l-8 4z" fill="#1E1E1E"/><path d="M-22 -38 l8 -4 h36 l-8 4z" fill="#333"/><path d="M14 -38 l8 -4 v38 l-8 4z" fill="#141414"/><rect x="-22" y="-30" width="36" height="5" fill="#D6A548"/><path d="M14 -30 l8 -4 v5 l-8 4z" fill="#B98A35"/></g>';}
+function doorG(x,y){return '<g transform="translate('+x+' '+y+')"><rect x="-22" y="-52" width="44" height="52" rx="22" fill="#2E8A6E"/><rect x="-18" y="-48" width="36" height="48" rx="18" fill="#7A4E26"/><path d="M0 -48 v48" stroke="#5A3A1C" stroke-width="1.5"/><circle cx="7" cy="-22" r="2" fill="#F6D36B"/><circle cx="-7" cy="-22" r="2" fill="#F6D36B"/></g>';}
+function lanternG(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M0 -40 v8" stroke="#8A5A1A" stroke-width="2"/><path d="M-10 -32 h20 l-4 -6 h-12z" fill="#B98A35"/><rect x="-10" y="-32" width="20" height="26" rx="4" fill="#F6D36B" opacity=".9"/><path d="M-10 -32 h20 v26 h-20z M0 -32 v26 M-10 -19 h20" stroke="#8A5A1A" stroke-width="1.5" fill="none"/><path d="M-12 -6 h24 l-4 6 h-16z" fill="#B98A35"/></g>';}
+function bookG(x,y,s){return '<g transform="translate('+x+' '+y+') scale('+(s||1)+')"><path d="M-36 0 q18 -8 36 0 q18 -8 36 0 v-30 q-18 -8 -36 0 q-18 -8 -36 0z" fill="#F4EFE3" stroke="#8A5A1A" stroke-width="1.5"/><path d="M0 0 v-30" stroke="#8A5A1A" stroke-width="1.5"/><path d="M-30 -22 q12 -5 24 0 M-30 -15 q12 -5 24 0 M-30 -8 q12 -5 24 0 M6 -22 q12 -5 24 0 M6 -15 q12 -5 24 0 M6 -8 q12 -5 24 0" stroke="#B99B6A" stroke-width="1" fill="none"/><path d="M-38 2 q19 -8 38 0 q19 -8 38 0" stroke="#2E8A6E" stroke-width="3" fill="none"/></g>';}
+function plateG(x,y){return '<g transform="translate('+x+' '+y+')"><ellipse cx="0" cy="2" rx="40" ry="12" fill="#F4EFE3"/><ellipse cx="0" cy="0" rx="30" ry="8" fill="#EADFC7"/><ellipse cx="0" cy="-2" rx="20" ry="6" fill="#E2B061"/><g fill="#7A3E1C"><ellipse cx="-8" cy="-5" rx="5" ry="3"/><ellipse cx="4" cy="-6" rx="5" ry="3"/><ellipse cx="-2" cy="-1" rx="5" ry="3"/><ellipse cx="10" cy="-1" rx="5" ry="3"/></g></g>';}
+function datesG(x,y){var o='';[[-10,0],[0,-3],[10,0],[-5,4],[5,4]].forEach(function(p){o+='<ellipse cx="'+(x+p[0])+'" cy="'+(y+p[1])+'" rx="6" ry="3.6" fill="#7A3E1C" transform="rotate(-20 '+(x+p[0])+' '+(y+p[1])+')"/>';});return '<ellipse cx="'+x+'" cy="'+(y+6)+'" rx="26" ry="7" fill="#C9A36A"/>'+o;}
+function heartG(x,y,s,c){return '<path transform="translate('+x+' '+y+') scale('+(s||1)+')" d="M0 26 C-40 2 -36 -28 -16 -28 C-6 -28 0 -20 0 -14 C0 -20 6 -28 16 -28 C36 -28 40 2 0 26z" fill="'+(c||"#E07A5F")+'"/>';}
+function mountainG(c){return '<path d="M0 100 L40 34 L70 50 L96 20 L160 100z" fill="'+(c||"#8C6A4A")+'"/><path d="M96 20 L88 32 L96 30 L104 36z" fill="#B59472"/>';}
+function caveG(){return mountainG("#7E5E40")+'<path d="M80 74 q12 -20 24 0 v10 h-24z" fill="#2B1C12"/>';}
+function grass(y){var o='';for(var i=0;i<160;i+=12)o+='<path d="M'+i+' '+y+' q3 -6 6 0" fill="#5FA052"/>';return o;}
+var S={
+ village:svg(sun(130,20)+ground(66,"#9CC48A")+house(18,46,18)+flat(42,48,20,18)+house(70,44,20)+flat(96,50,18,16)+house(118,46,16)+grass(66),"#CDE7F0"),
+ arkbuild:svg(sun(130,18)+ground(70,"#C9A36A")+'<g transform="translate(80 62)"><path d="M-44 0 h88 l-10 16 h-68z" fill="#9A6A38"/><path d="M-36 0 v-12 M-20 0 v-14 M-4 0 v-15 M12 0 v-14 M28 0 v-12" stroke="#7A4E26" stroke-width="3"/></g><g fill="#B98A5A"><rect x="10" y="76" width="30" height="4"/><rect x="12" y="81" width="30" height="4"/><rect x="120" y="78" width="28" height="4"/></g>',"#CDE7F0"),
+ ark:svg(wv(66,"#41657D")+ark(80,54)+'<path d="M20 20 q10 -8 20 0 q10 -8 20 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>',"#7E94A8"),
+ animals:svg(ground(74,"#9CC48A")+ark(80,40,.8)+'<path d="M64 52 l-14 22 h8 l12 -18z" fill="#9A6A38"/>'+camelG(28,80,.55)+camelG(44,82,.5)+'<g fill="#B0B0B0"><ellipse cx="112" cy="78" rx="10" ry="6"/><ellipse cx="128" cy="80" rx="9" ry="5"/></g><g fill="#F4EFE3"><circle cx="119" cy="76" r="3.4"/><circle cx="134" cy="78" r="3"/></g>'+bird(120,24)+bird(132,30),"#CDE7F0"),
+ storm:svg(cloud(40,16,1.3,"#8E9CA8")+cloud(110,14,1.4,"#7E8C98")+'<g stroke="#BFD6E2" stroke-width="2">'+[20,40,60,90,110,130,150].map(function(x){return '<path d="M'+x+' 28 l-4 12"/>';}).join('')+'</g>'+wv(56,"#2F6B86")+ark(80,52,.75)+wv(72,"#1F4F66"),"#4E6272"),
+ arkmount:svg(sun(132,20)+'<path d="M0 100 L60 44 L90 60 L120 40 L160 100z" fill="#7E9A6A"/>'+ark(74,46,.6)+wv(84,"#3C8DB0"),"#BFE0EC"),
+ rainbow:svg('<g fill="none" stroke-width="5"><path d="M10 90 A70 70 0 0 1 150 90" stroke="#E07A5F"/><path d="M16 90 A64 64 0 0 1 144 90" stroke="#F2B640"/><path d="M22 90 A58 58 0 0 1 138 90" stroke="#9CC48A"/><path d="M28 90 A52 52 0 0 1 132 90" stroke="#5B8FA8"/></g>'+ground(80,"#9CC48A")+flower(30,76,"#E07A5F")+flower(130,76,"#F2B640")+flower(70,78,"#B597DE")+grass(80),"#DCEFF6"),
+ stones:svg(ground(72,"#C9A36A")+'<g fill="#9C9488">'+[[24,40],[52,34],[80,26],[108,34],[136,40]].map(function(p){return '<rect x="'+(p[0]-8)+'" y="'+p[1]+'" width="16" height="'+(72-p[1])+'" rx="5"/>';}).join('')+'</g>'+'<g fill="#B4AC9E">'+[[24,40],[52,34],[80,26],[108,34],[136,40]].map(function(p){return '<rect x="'+(p[0]-8)+'" y="'+p[1]+'" width="5" height="'+(72-p[1])+'" rx="2"/>';}).join('')+'</g>',"#E8D8B8"),
+ stonesbroken:svg(ground(72,"#C9A36A")+'<rect x="72" y="26" width="16" height="46" rx="5" fill="#9C9488"/><g fill="#9C9488"><path d="M14 72 l6 -10 l8 4 l4 6z"/><path d="M40 72 l4 -14 l10 6 l2 8z"/><path d="M104 72 l8 -12 l6 8 l4 4z"/><path d="M128 72 l6 -8 l10 2 l4 6z"/><rect x="22" y="64" width="9" height="6" rx="2"/><rect x="114" y="66" width="8" height="5" rx="2"/></g>',"#E8D8B8"),
+ sunrise:svg('<rect y="0" width="160" height="100" fill="#F8D9A8"/><circle cx="80" cy="74" r="24" fill="#F2A93B"/><g stroke="#F2A93B" stroke-width="2" opacity=".5">'+[-60,-30,0,30,60].map(function(a){return '<path d="M80 74 l'+(Math.sin(a*Math.PI/180)*46).toFixed(1)+' '+(-Math.cos(a*Math.PI/180)*46).toFixed(1)+'"/>';}).join('')+'</g>'+ground(74,"#9CC48A")+grass(74),"#F8D9A8"),
+ fire:svg(ground(72,"#8A6A4A")+'<path d="M40 76 q40 -100 80 0z" fill="#E9783A"/><path d="M56 76 q24 -66 48 0z" fill="#F29A3A"/><path d="M68 76 q12 -38 24 0z" fill="#F6C451"/><g fill="#6B4A2A"><rect x="44" y="74" width="72" height="6" rx="3"/></g>',"#3A2A2A"),
+ coolfire:svg(ground(72,"#9CC48A")+'<path d="M40 76 q40 -100 80 0z" fill="#F6C451" opacity=".35"/><path d="M56 76 q24 -66 48 0z" fill="#BFE6C4" opacity=".7"/>'+flower(60,62,"#E07A5F")+flower(80,52,"#F4EFE3")+flower(100,62,"#B597DE")+flower(70,68,"#F2B640")+flower(92,68,"#E07A5F")+grass(72),"#DCEFF6"),
+ garden:svg(sun(130,20)+ground(66,"#9CC48A")+palm(30,70,1)+'<g fill="#5FA052"><circle cx="110" cy="58" r="12"/><circle cx="96" cy="62" r="9"/></g><rect x="106" y="62" width="3" height="10" fill="#7A5230"/>'+flower(60,70,"#E07A5F")+flower(74,74,"#F2B640")+flower(140,72,"#B597DE")+grass(66),"#CDE7F0"),
+ seatown:svg(sun(130,20)+wv(66,"#3C8DB0")+'<rect x="2" y="62" width="70" height="8" fill="#EBD7A8"/>'+house(10,42,18)+flat(34,46,18,18),"#9FD0E2"),
+ boat:svg(sun(130,20)+wv(62,"#3C8DB0")+boat(80,58)+wv(74,"#2E6F8C"),"#9FD0E2"),
+ stormboat:svg(cloud(40,18,1.2,"#C9D3DB")+'<path d="M118 10 l-8 16 h6 l-6 14" stroke="#F6D36B" stroke-width="3" fill="none"/>'+wv(58,"#2F6B86")+boat(76,58,1,-8)+wv(72,"#1F4F66"),"#5E7486"),
+ whale:svg(wv(30,"#2E6F8C")+'<rect y="30" width="160" height="70" fill="#1F4F66"/><ellipse cx="82" cy="64" rx="44" ry="18" fill="#3E5F75"/><path d="M124 64 l20 -14 v28z" fill="#3E5F75"/><circle cx="56" cy="58" r="3" fill="#fff"/><g fill="#9FD0E2" opacity=".6"><circle cx="30" cy="44" r="2"/><circle cx="36" cy="38" r="1.5"/></g>',"#2E6F8C"),
+ dark:svg(stars([[30,22,1.6],[70,14,1.2],[120,26,1.6],[96,40,1],[48,50,1],[138,60,1.2]]),"#0F2530"),
+ beach:svg(sun(128,22,12)+wv(70,"#3C8DB0")+'<path d="M0 66 Q60 56 120 70 L160 72 V100 H0z" fill="#EBD7A8"/><path d="M46 64 q-10 -18 4 -26 q10 10 -4 26z M50 64 q12 -16 24 -10 q-8 12 -24 10z" fill="#5FA052"/>',"#B9E1EE"),
+ townhappy:svg(sun(128,22,12)+ground(66,"#9CC48A")+house(30,40,24)+flat(64,46,20,22)+house(92,42,22)+grass(66),"#CDE7F0"),
+ palace:svg(sun(130,18)+ground(76,"#E0C790")+'<rect x="30" y="40" width="100" height="36" fill="#E9D3A0"/><rect x="24" y="30" width="16" height="46" fill="#D9BE84"/><rect x="120" y="30" width="16" height="46" fill="#D9BE84"/><g fill="#C9A36A">'+[44,58,72,86,100,114].map(function(x){return '<rect x="'+x+'" y="48" width="6" height="28"/>';}).join('')+'</g><path d="M30 40 h100 l-8 -8 h-84z" fill="#B98A35"/>',"#F3E6C6"),
+ desertnight:svg(moon(120,22,10)+stars([[30,20],[60,12],[90,28],[146,40]])+dune("#6B5233","#55402A"),"#1D2E44"),
+ seashore:svg(wv(50,"#3C8DB0")+'<rect y="50" width="160" height="14" fill="#2E6F8C"/><path d="M0 64 Q80 58 160 66 V100 H0z" fill="#E7CF99"/>'+'<path d="M10 92 q40 -10 80 -4" stroke="#C9A36A" stroke-width="2" fill="none" stroke-dasharray="3 4"/>',"#BFE0EC"),
+ part:svg('<path d="M0 30 L60 30 Q70 60 64 100 H0z" fill="#2E6F8C"/><path d="M160 30 L100 30 Q90 60 96 100 H160z" fill="#2E6F8C"/><path d="M0 30 L60 30 Q66 46 62 60 L0 60z" fill="#3C8DB0"/><path d="M160 30 L100 30 Q94 46 98 60 L160 60z" fill="#3C8DB0"/><path d="M64 100 Q70 60 60 30 H100 Q90 60 96 100z" fill="#E7CF99"/>'+sun(80,14,7),"#BFE0EC"),
+ path:svg('<path d="M0 0 L58 0 Q66 50 56 100 H0z" fill="#2E6F8C"/><path d="M160 0 L102 0 Q94 50 104 100 H160z" fill="#2E6F8C"/><path d="M56 100 Q66 50 58 0 H102 Q94 50 104 100z" fill="#E7CF99"/><g fill="#C9A36A">'+[20,40,60,80].map(function(y){return '<ellipse cx="'+(80+(y%40?3:-3))+'" cy="'+y+'" rx="2.4" ry="1.6"/>';}).join('')+'</g><g fill="#9FD0E2" opacity=".6"><circle cx="30" cy="40" r="2"/><circle cx="128" cy="62" r="2"/></g>',"#BFE0EC"),
+ seacalm:svg(sun(130,20)+wv(60,"#3C8DB0")+wv(72,"#2E6F8C")+'<path d="M0 86 Q80 78 160 86 V100 H0z" fill="#E7CF99"/>',"#BFE0EC"),
+ elevenstars:svg(sun(36,30,12)+moon(124,30,10)+stars([[60,16,2],[74,24,2],[88,14,2],[100,26,2],[64,40,2],[80,40,2],[96,44,2],[54,56,2],[72,58,2],[90,60,2],[108,52,2]]),"#1D2E44"),
+ well:svg(sun(130,20,9)+'<path d="M0 72 Q60 60 160 72 V100 H0z" fill="#D9B26B"/>'+wellG(80,74)+palm(24,74,.9),"#F6E2B8"),
+ caravan:svg(sun(128,20)+dune("#E0B872","#CC9C55")+camelG(52,78,.7)+camelG(96,76,.65)+'<path d="M60 64 h30" stroke="#7A5230" stroke-width="1" fill="none"/>',"#F6E2B8"),
+ window:svg('<rect x="50" y="24" width="60" height="46" rx="4" fill="#9FD0E2"/>'+sun(92,40,8)+'<g stroke="#4A3A2A" stroke-width="3">'+[62,74,86,98].map(function(x){return '<path d="M'+x+' 24 v46"/>';}).join('')+'</g><rect x="50" y="24" width="60" height="46" rx="4" fill="none" stroke="#6B5A45" stroke-width="4"/>',"#A89478"),
+ wheat:svg(sun(130,20)+ground(70,"#D9B26B")+'<g stroke="#B98A35" stroke-width="2">'+[20,34,48,62,76,90,104,118,132,146].map(function(x){return '<path d="M'+x+' 70 v-26"/><path d="M'+x+' 46 l-4 -4 M'+x+' 52 l-4 -4 M'+x+' 46 l4 -4 M'+x+' 52 l4 -4 M'+x+' 58 l-4 -4 M'+x+' 58 l4 -4"/>';}).join('')+'</g>',"#F7E7C6"),
+ birds:svg(sun(128,22)+cloud(40,24,1,"#fff")+bird(60,40)+bird(76,34)+bird(92,44)+bird(108,30)+bird(70,52)+bird(100,56)+ground(80,"#9CC48A")+grass(80),"#CDE7F0"),
+ valley:svg(sun(130,18)+'<path d="M0 50 Q40 70 80 66 T160 50 V100 H0z" fill="#9CC48A"/><path d="M0 76 Q80 64 160 78 V100 H0z" fill="#86B074"/>'+antG(40,84,.8)+antG(70,88,.8)+antG(104,86,.8),"#CDE7F0"),
+ ant:svg(ground(68,"#9CC48A")+'<path d="M14 68 q10 -22 26 -18 q-6 14 -26 18z" fill="#6FA35C"/>'+sun(128,22)+antG(30,76)+antG(62,78)+antG(94,76)+antG(126,80),"#DCEFD2"),
+ anthill:svg(ground(70,"#9CC48A")+'<path d="M52 72 q28 -36 56 0z" fill="#B98A5A"/><path d="M74 60 q6 -6 12 0 v6 h-12z" fill="#4A2E16"/>'+antG(62,80,.7)+antG(96,82,.7)+antG(120,78,.7)+sun(130,18),"#DCEFD2"),
+ plate:svg(ground(62,"#C99A5B")+plateG(80,66)+'<path d="M128 44 v30 M122 44 v8 q6 6 12 0 v-8" stroke="#9AA3A8" stroke-width="2" fill="none"/><rect x="24" y="46" width="12" height="20" rx="3" fill="#BFE0EC" opacity=".8"/>',"#F7E7C6"),
+ dates:svg(ground(64,"#C99A5B")+datesG(80,66)+palm(26,64,.9)+palm(140,64,.8),"#F7E7C6"),
+ house:svg(sun(130,20)+ground(70,"#9CC48A")+'<rect x="50" y="40" width="60" height="34" fill="#F4EFE3"/><path d="M44 42 l36 -24 l36 24z" fill="#B06A3B"/><rect x="72" y="52" width="16" height="22" fill="#7A4E26"/><rect x="56" y="48" width="10" height="10" fill="#9FD0E2"/><rect x="94" y="48" width="10" height="10" fill="#9FD0E2"/>'+flower(30,70,"#E07A5F")+flower(130,70,"#F2B640")+grass(70),"#CDE7F0"),
+ heart:svg(heartG(80,46,1)+stars([[30,24,2.6],[132,30,2.2],[120,72,2],[36,74,2]]).replace('#F6E7B8','#F6D36B'),"#FBE3D6"),
+ lantern:svg(lanternG(80,78,1.4)+stars([[24,20],[50,12],[118,16],[140,30],[30,44]]),"#23304A"),
+ path2:svg(sun(130,20)+ground(60,"#9CC48A")+'<path d="M70 100 Q80 70 78 60 H86 Q90 70 110 100z" fill="#E7CF99"/>'+house(20,40,18)+'<g fill="#5FA052"><circle cx="130" cy="54" r="10"/></g><rect x="128" y="58" width="3" height="10" fill="#7A5230"/>'+grass(60),"#CDE7F0"),
+ basket:svg(ground(70,"#C99A5B")+'<path d="M48 54 h64 l-8 30 h-48z" fill="#C49A5C"/><path d="M52 62 h56 M54 70 h52 M56 78 h48" stroke="#9A6A38" stroke-width="2"/><path d="M58 54 q22 -28 44 0" stroke="#9A6A38" stroke-width="3" fill="none"/><circle cx="70" cy="50" r="7" fill="#E07A5F"/><circle cx="84" cy="48" r="7" fill="#F2B640"/><circle cx="96" cy="52" r="6" fill="#9CC48A"/>',"#F7E7C6"),
+ flowers:svg(sun(130,20)+ground(70,"#9CC48A")+[18,34,50,66,82,98,114,130,146].map(function(x,i){return flower(x,62+(i%2)*4,["#E07A5F","#F2B640","#B597DE","#F4EFE3"][i%4]);}).join('')+grass(70),"#DCEFF6"),
+ share:svg(ground(66,"#C99A5B")+'<ellipse cx="80" cy="56" rx="30" ry="12" fill="#D9A55A"/><path d="M80 44 v24" stroke="#A8743A" stroke-width="2"/><ellipse cx="44" cy="70" rx="14" ry="5" fill="#F4EFE3"/><ellipse cx="116" cy="70" rx="14" ry="5" fill="#F4EFE3"/><path d="M44 66 q-4 -8 2 -10 q4 6 -2 10zM116 66 q-4 -8 2 -10 q4 6 -2 10z" fill="#D9A55A"/>',"#F7E7C6"),
+ medina:svg(sun(128,20)+ground(70,"#E0C790")+palm(20,72,.9)+palm(140,72,.9)+flat(40,46,24,24)+mosqueG(92,70,.6)+flat(112,52,18,18),"#F3E6C6"),
+ smile:svg('<circle cx="80" cy="48" r="26" fill="#F6D36B"/><g stroke="#F6D36B" stroke-width="3">'+[0,45,90,135,180,225,270,315].map(function(a){var r=a*Math.PI/180;return '<path d="M'+(80+Math.cos(r)*32).toFixed(1)+' '+(48+Math.sin(r)*32).toFixed(1)+' L'+(80+Math.cos(r)*40).toFixed(1)+' '+(48+Math.sin(r)*40).toFixed(1)+'"/>';}).join('')+'</g><circle cx="71" cy="43" r="2.6" fill="#8A5A1A"/><circle cx="89" cy="43" r="2.6" fill="#8A5A1A"/><path d="M68 54 q12 10 24 0" stroke="#8A5A1A" stroke-width="2.6" fill="none" stroke-linecap="round"/>',"#FBE7C2"),
+ door:svg(sun(130,20,9)+ground(74,"#C8B79A")+'<rect x="40" y="16" width="80" height="58" fill="#EADCC2"/>'+doorG(80,74)+'<path d="M60 74 h40" stroke="#B5A486" stroke-width="2"/>',"#DCEBF2"),
+ stars3:svg(moon(36,26,10)+'<g fill="#F6D36B">'+[[80,40,8],[112,30,6],[130,56,5]].map(function(p){var x=p[0],y=p[1],r=p[2],o='';for(var i=0;i<10;i++){var a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;o+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1);}return '<path d="'+o+'z"/>';}).join('')+'</g>'+stars([[20,60],[60,70],[100,80],[150,20]]),"#1D2E44"),
+ drops:svg(ground(72,"#A9D3E4")+'<path d="M50 20 q-12 18 0 24 q12 -6 0 -24zM80 34 q-10 15 0 20 q10 -5 0 -20zM110 18 q-12 18 0 24 q12 -6 0 -24z" fill="#3C8DB0"/><path d="M30 72 h100 v-4 q-50 -8 -100 0z" fill="#F4EFE3"/>',"#E4F3F8"),
+ dawn:svg('<rect width="160" height="100" fill="#F8D9A8"/><circle cx="80" cy="74" r="24" fill="#F2A93B"/>'+ground(74,"#9CC48A")+bird(50,30)+bird(110,24),"#F8D9A8"),
+ siwak:svg('<g transform="rotate(-20 80 50)"><rect x="30" y="44" width="90" height="10" rx="5" fill="#B98A5A"/><path d="M120 44 q10 5 0 10" fill="#E7D3AE"/><path d="M120 46 l8 -2 M120 49 l9 0 M120 52 l8 2" stroke="#D9C39A" stroke-width="1.5"/></g>'+stars([[24,20,2],[140,80,2],[130,20,1.6]]).replace('#F6E7B8','#fff'),"#DCEBF2"),
+ mosque:svg(sun(130,18)+ground(74,"#E0C790")+mosqueG(76,76)+palm(18,76,.9),"#F6E5BC"),
+ birdcage:svg(sun(130,20,8)+'<path d="M80 14 v6" stroke="#8A5A1A" stroke-width="2"/><path d="M56 70 v-28 q24 -28 48 0 v28z" fill="none" stroke="#B98A35" stroke-width="2"/><g stroke="#B98A35" stroke-width="1.5">'+[62,68,74,80,86,92,98].map(function(x){return '<path d="M'+x+' 70 V'+(x<68||x>92?44:34)+'"/>';}).join('')+'</g><rect x="52" y="70" width="56" height="5" rx="2" fill="#8A5A1A"/><g transform="translate(80 58)"><ellipse cx="0" cy="0" rx="8" ry="6" fill="#E07A5F"/><circle cx="6" cy="-5" r="4" fill="#E07A5F"/><path d="M10 -5 l4 1 l-4 1z" fill="#F2B640"/><circle cx="7" cy="-6" r="1" fill="#3A2812"/></g>',"#DCEFF6"),
+ mecca:svg(sun(130,18)+'<path d="M0 100 L0 50 L30 38 L50 52 L70 40 L100 54 L130 36 L160 48 V100z" fill="#A88664"/>'+ground(76,"#E0C790")+kaabaG(80,78,.8)+flat(20,56,18,20)+flat(126,58,16,18),"#F3E3BE"),
+ chest:svg('<rect y="70" width="160" height="30" fill="#C99A5B"/><rect x="46" y="40" width="68" height="36" rx="4" fill="#8B5A2B"/><path d="M46 52 h68" stroke="#5A3A1C" stroke-width="2"/><path d="M46 40 q34 -20 68 0" fill="#9A6A38"/><rect x="74" y="48" width="12" height="12" rx="2" fill="#D6A548"/><circle cx="80" cy="54" r="2" fill="#5A3A1C"/>'+stars([[24,20,2],[140,24,2],[30,50,1.6]]).replace('#F6E7B8','#F6D36B'),"#F3E6C6"),
+ kaaba:svg(sun(130,18)+ground(74,"#E9DCC3")+kaabaG(80,78)+'<ellipse cx="80" cy="84" rx="56" ry="8" fill="none" stroke="#D9C9A9" stroke-width="2"/>',"#F3E3BE"),
+ cloth:svg(ground(74,"#E9DCC3")+kaabaG(110,76,.6)+'<path d="M30 70 L70 64 L84 72 L44 80z" fill="#2E8A6E"/><path d="M30 70 L70 64 L84 72 L44 80z" fill="none" stroke="#D6A548" stroke-width="1.5"/><ellipse cx="57" cy="66" rx="8" ry="5" fill="#2B2B2B"/>',"#F3E3BE"),
+ mountain:svg(sun(36,22)+mountainG()+'<path d="M0 100 L0 80 Q40 74 70 82 L70 100z" fill="#C9A36A"/>',"#F3E3BE"),
+ cave:svg(moon(124,18,8)+stars([[24,20],[60,14],[146,40]])+caveG(),"#22364A"),
+ book:svg(bookG(80,70,1.3)+lanternG(140,50,.7)+stars([[24,20],[50,12],[110,16]]).replace('#F6E7B8','#F6D36B'),"#F3E6C6"),
+ night:svg(moon(118,16,10)+stars([[30,20],[60,12],[90,26],[146,40]])+'<path d="M0 74 Q50 60 100 72 T160 68 V100 H0z" fill="#6B5233"/><g fill="#3E2C1A">'+[30,52,74,96].map(function(x){return '<ellipse cx="'+x+'" cy="'+(86-x/14).toFixed(1)+'" rx="3" ry="1.6"/>';}).join('')+'</g>',"#1D2E44"),
+ camel:svg(sun(128,22)+'<path d="M0 72 Q60 62 160 74 V100 H0z" fill="#E0B872"/>'+camelG(70,84,.9)+palm(140,76,.8),"#F6E2B8"),
+ palms:svg(sun(130,18)+ground(74,"#E0C790")+palm(24,76)+palm(52,78,1.1)+palm(80,76)+palm(108,78,1.1)+palm(136,76),"#F3E6C6"),
+ bricks:svg(sun(130,18)+ground(78,"#E0C790")+'<g fill="#C27C4A" stroke="#9A5A30" stroke-width="1">'+[0,1,2,3].map(function(r){var o='';for(var c=0;c<6-r;c++)o+='<rect x="'+(40+r*8+c*16)+'" y="'+(70-r*8)+'" width="16" height="8"/>';return o;}).join('')+'</g><g fill="#C27C4A" stroke="#9A5A30" stroke-width="1"><rect x="120" y="70" width="16" height="8"/><rect x="128" y="62" width="16" height="8"/></g>',"#F3E6C6"),
+ trunk:svg(ground(76,"#E0C790")+'<rect x="70" y="20" width="14" height="58" fill="#8B5A2B"/><path d="M72 30 h10 M72 42 h10 M72 54 h10 M72 66 h10" stroke="#6E4520" stroke-width="1.5"/><path d="M110 76 h22 v-8 h-14 v-8 h-8z" fill="#9A6A38"/>'+'<path d="M40 76 v-50 M30 76 v-50" stroke="#B98A5A" stroke-width="3" opacity=".5"/>',"#F3E6C6"),
+ desert:svg(sun(128,20,12)+dune("#E0B872","#CC9C55")+'<path d="M20 50 q6 -2 10 0 q6 -2 10 0" stroke="#F2A93B" stroke-width="1.5" fill="none" opacity=".6"/>',"#F6E2B8"),
+ dogwell:svg(sun(130,20,9)+'<path d="M0 72 Q60 60 160 72 V100 H0z" fill="#D9B26B"/>'+wellG(46,74)+dogG(104,82)+'<path d="M84 80 q4 -6 8 0z" fill="#7A5230"/><ellipse cx="88" cy="82" rx="6" ry="2" fill="#5B8FA8"/>',"#F6E2B8"),
+ birdnest:svg(sun(130,20)+'<path d="M0 60 q40 -6 80 4 t80 -2" stroke="#7A5230" stroke-width="5" fill="none"/><ellipse cx="80" cy="60" rx="20" ry="8" fill="#9A6A38"/><path d="M62 58 q18 8 36 0" stroke="#7A4E26" stroke-width="2" fill="none"/><circle cx="74" cy="54" r="4" fill="#F2B640"/><circle cx="86" cy="54" r="4" fill="#F2B640"/><g transform="translate(110 30)"><ellipse cx="0" cy="0" rx="8" ry="5" fill="#5B8FA8"/><path d="M-6 -2 l-8 -6 l4 8z M2 -2 l6 -10 l2 8z" fill="#4A7A90"/><circle cx="7" cy="-2" r="3" fill="#5B8FA8"/></g>',"#CDE7F0"),
+ moon:svg(moon(110,26,14)+stars([[30,20],[56,36],[140,60],[20,60],[80,14]])+'<rect y="76" width="160" height="24" fill="#2B3A57"/>',"#16223A"),
+ clouds:svg(cloud(46,30,1.4,"#B8C4CE")+cloud(110,24,1.6,"#C9D3DB")+cloud(80,50,1,"#A8B6C2")+ground(80,"#7FB36E")+grass(80),"#DCE6EC"),
+ rain:svg(cloud(62,28,1.4,"#B8C4CE")+cloud(96,24,1.5,"#C9D3DB")+'<g stroke="#3C8DB0" stroke-width="2.5" stroke-linecap="round">'+[44,56,68,80,92,104,116].map(function(x,i){return '<path d="M'+x+' '+(44+(i%2)*6)+' l-3 8"/><path d="M'+(x+4)+' '+(62+(i%2)*4)+' l-3 8"/>';}).join('')+'</g>'+ground(80,"#7FB36E")+grass(80),"#DCE6EC")
+};
+return function(k){return S[k]||S.sunrise;};
+})();
+
+/* son de papier (repris de Sanadiya) */
+let sndOn=true;try{sndOn=localStorage.getItem('sn-kl-snd')!=='0'}catch(e){}
+function sndUi(){$('snd').textContent=sndOn?'🔊 Son':'🔇 Son';$('snd').setAttribute('aria-pressed',sndOn)}sndUi();
+function togSnd(){sndOn=!sndOn;sndUi();try{localStorage.setItem('sn-kl-snd',sndOn?'1':'0')}catch(e){}}
+let AC=null;
+function rustle(dir){if(!sndOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const A=AC,t=A.currentTime,sr=A.sampleRate,len=Math.floor(sr*.55),buf=A.createBuffer(1,len,sr),d=buf.getChannelData(0);let last=0;
+ for(let k=0;k<len;k++){const w=Math.random()*2-1;last=last*.6+w*.4;const x=k/len,env=Math.pow(Math.sin(Math.PI*Math.min(1,x*1.15)),1.6)*(1+.6*Math.sin(x*38+Math.random()));const crk=Math.random()<.004?(Math.random()*2-1)*2.5:0;d[k]=(last+crk)*env*.5;}
+ const src=A.createBufferSource();src.buffer=buf;const bp=A.createBiquadFilter();bp.type='bandpass';bp.Q.value=.7;bp.frequency.setValueAtTime(900,t);bp.frequency.exponentialRampToValueAtTime(3400,t+.32);bp.frequency.exponentialRampToValueAtTime(1500,t+.52);
+ const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=320;const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.45,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+ src.connect(bp);bp.connect(hp);hp.connect(g);const pn=A.createStereoPanner?A.createStereoPanner():null;
+ if(pn){pn.pan.setValueAtTime(dir>0?.35:-.35,t);pn.pan.linearRampToValueAtTime(dir>0?-.35:.35,t+.5);g.connect(pn);pn.connect(A.destination);}else g.connect(A.destination);src.start(t);
+}catch(e){}}
+
+/* ===== moteur de pages de la bibliothèque Sanadiya : double page sur grand écran, sens de lecture arabe, page qui se plie au doigt ===== */
+const RT=true; /* comme le mode Livre de Sanadiya : on tourne de gauche à droite */
+let CU=null;
+const spread=()=>$('pg').classList.contains('spread');
+function stNorm(i,sp){if(!sp)return Math.max(0,i);if(RT)return Math.max(0,i-(i&1));return (i&1)?i:i-1;}
+function stLayout(i){const pg=$('pg'),sp=spread();i=stNorm(i,sp);cur=i;pg.querySelectorAll('.pp.vis').forEach(p=>p.classList.remove('vis','l','r','s'));
+ const sh=(k,c)=>{const p=P(k);if(p)p.classList.add('vis',c);};
+ if(sp){sh(i,RT?'r':'l');sh(i+1,RT?'l':'r');}else sh(i,'s');upd();}
+function upd(){$('pr').style.width=(100*cur/Math.max(1,N-1))+'%';$('fsc').textContent=(cur+1)+' / '+N;if(window.onPage)onPage(cur);}
+function setSpread(){const pg=$('pg'),sp=innerWidth>=700;if(sp!==pg.classList.contains('spread')){pg.classList.toggle('spread',sp);if(N)stLayout(cur);}}
+addEventListener('resize',setSpread);
+function clip(poly,nx,ny,c,neg){const out=[];for(let k=0;k<poly.length;k++){const A=poly[k],B=poly[(k+1)%poly.length],da=nx*A[0]+ny*A[1]-c,db=nx*B[0]+ny*B[1]-c,ia=neg?da<=0:da>=0,ib=neg?db<=0:db>=0;if(ia)out.push(A);if(ia!==ib){const t=da/(da-db);out.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t]);}}return out;}
+function poly(p){return p.length>2?'polygon('+p.map(q=>q[0].toFixed(1)+'px '+q[1].toFixed(1)+'px').join(',')+')':'polygon(0 0,0 0,0 0)';}
+function cuBegin(d,cy){if(busy||CU)return false;const pg=$('pg'),sp=spread(),n=N,i=stNorm(cur,sp),t=sp?i+2*d:Math.max(0,Math.min(n-1,i+d));
+ if(sp&&(t>n-1||t<(RT?0:-1)))return false;if(t===i)return false;
+ let frontK,underK,backK,rev=false,slot;
+ if(!sp){slot=P(i);if(d>0){frontK=i;underK=t;backK=t;}else{frontK=t;underK=i;backK=i;rev=true;}} /* recto verso : le dos de la feuille montre la page suivante */
+ else if(d>0){frontK=i+1;underK=t+1;backK=t;slot=P(i+1);}
+ else{frontK=i;underK=t;backK=t+1;slot=P(i);} /* page précédente : on soulève la page de droite et on la pose à gauche */
+ if(!slot)return false;
+ const m=sp?(d>0):RT;
+ const pr=pg.getBoundingClientRect(),sr=slot.getBoundingClientRect(),W=sr.width,h=sr.height;
+ const box=document.createElement('div');box.className='curl';box.style.left=(sr.left-pr.left)+'px';box.style.width=W+'px';if(m)box.style.transform='scaleX(-1)';
+ function wrap(k,cls,flip){const w=document.createElement('div');w.className='cw '+cls;const src=(k!==null&&k!==undefined)?P(k):null;let c;
+  if(src){c=src.cloneNode(true);c.classList.remove('l','r','s');}else{c=document.createElement('div');c.className='pp';}
+  c.classList.add('vis');if(flip)c.style.transform='scaleX(-1)';w.appendChild(c);box.appendChild(w);if(src){try{c.scrollTop=src.scrollTop}catch(e){}}return w;}
+ wrap(underK,'cu-under',m);const sh=document.createElement('div');sh.className='cu-sh';box.appendChild(sh);
+ const front=wrap(frontK,'cu-front',m);
+ const flap=wrap(backK!==null?backK:frontK,'cu-flap',backK!==null?!m:m);if(backK===null)flap.classList.add('ghost');
+ const gl=document.createElement('div');gl.className='cu-gl';flap.appendChild(gl);
+ pg.appendChild(box);slot.style.visibility='hidden';busy=1;
+ CU={d,t,W,h,m,rev,sp,box,front,flap,sh,gl,C:[W,cy<h/2?0:h],M:null,slot,rl:sr.left,rr:sr.right,rtop:sr.top};
+ draw(rev?[-W,CU.C[1]]:[W-.5,CU.C[1]]);return true;}
+function draw(M){const S=CU,W=S.W,h=S.h,C=S.C;
+ [[0,0],[0,h]].forEach(A=>{const dx=M[0]-A[0],dy=M[1]-A[1],dd=Math.hypot(dx,dy),Rr=Math.hypot(C[0]-A[0],C[1]-A[1]);if(dd>Rr)M=[A[0]+dx/dd*Rr,A[1]+dy/dd*Rr];});
+ S.M=M;const vx=M[0]-C[0],vy=M[1]-C[1],L=Math.hypot(vx,vy);
+ if(L<.5){S.front.style.clipPath='';S.flap.style.display='none';S.sh.style.display='none';return;}
+ const nx=vx/L,ny=vy/L,mx=(M[0]+C[0])/2,my=(M[1]+C[1])/2,c=nx*mx+ny*my,rect=[[0,0],[W,0],[W,h],[0,h]];
+ const keep=clip(rect,nx,ny,c,false),cut=clip(rect,nx,ny,c,true);
+ S.front.style.clipPath=poly(keep);S.flap.style.display=cut.length>2?'block':'none';S.flap.style.clipPath=poly(cut);
+ S.flap.style.transform=`matrix(${1-2*nx*nx},${-2*nx*ny},${-2*nx*ny},${1-2*ny*ny},${2*c*nx},${2*c*ny})`;
+ const ang=Math.atan2(-ny,-nx)*180/Math.PI+90;S.gl.style.background=`linear-gradient(${ang}deg,rgba(0,0,0,0) 0,rgba(255,250,235,.28) 40%,rgba(60,35,10,.16) 85%,rgba(60,35,10,.32) 100%)`;
+ const big=Math.hypot(W,h)*2,ang2=Math.atan2(ny,nx)*180/Math.PI+90,ofs=Math.max(8,Math.min(40,L/8));
+ Object.assign(S.sh.style,{display:'block',width:big+'px',height:big+'px',left:(mx-big/2)+'px',top:(my-big/2)+'px',background:`linear-gradient(${ang2}deg,transparent calc(50% - 1px),rgba(40,22,5,.38) 50%,transparent calc(50% + ${ofs}px))`,clipPath:poly(cut.map(q=>[q[0]-(mx-big/2),q[1]-(my-big/2)]))});}
+function cuEnd(go,v){const S=CU;if(!S)return;const W=S.W,C=S.C,turned=[-W,C[1]],open=[C[0]-.5,C[1]];
+ const target=S.rev?(go?open:turned):(go?turned:open);if(go)rustle(S.d);
+ const from=S.M.slice(),t0=performance.now(),red=matchMedia('(prefers-reduced-motion:reduce)').matches,
+ dur=red?1:Math.max(200,Math.min(650,Math.hypot(target[0]-from[0],target[1]-from[1])*1.1/Math.max(1,v||1)));
+ (function st(tt){const k=Math.min(1,(tt-t0)/dur),e=1-Math.pow(1-k,3);draw([from[0]+(target[0]-from[0])*e,from[1]+(target[1]-from[1])*e]);
+  if(k<1){requestAnimationFrame(st);return;}
+  S.slot.style.visibility='';S.box.remove();CU=null;busy=0;$('pg').classList.remove('cu-drag');if(go)stLayout(S.t);})(t0);}
+function loc(cx,cy){const S=CU;return [S.m?S.rr-cx:cx-S.rl,cy-S.rtop];}
+function cuMove(dx,dy,cx,cy){const S=CU;if(!S)return;const sx=S.m?-dx:dx;
+ if(!S.rev&&S.g){const F=loc(cx,cy),G=S.g,vx=F[0]-G[0],vy=F[1]-G[1],L=Math.hypot(vx,vy);if(L<1){draw([S.W-.5,S.C[1]]);return;}
+  const nx=vx/L,ny=vy/L,mx=(G[0]+F[0])/2,my=(G[1]+F[1])/2,C=S.C,k=(C[0]-mx)*nx+(C[1]-my)*ny;
+  const Me=[Math.min(S.W,S.W+sx),S.C[1]+dy],Mf=k>0?[S.W-.5,S.C[1]]:[C[0]-2*k*nx,C[1]-2*k*ny],w8=Math.min(1,L/90);
+  draw([Me[0]*(1-w8)+Mf[0]*w8,Me[1]*(1-w8)+Mf[1]*w8]);return;}
+ if(S.rev){const F=loc(cx,cy),x=S.sp?F[0]:2*F[0]-S.W;draw([Math.max(-S.W,Math.min(S.W-.5,x)),S.C[1]+dy*.4]);}}
+/* on attrape la feuille entre sa bordure et le milieu de la page */
+/* on attrape la feuille n'importe où sur la page, de la bordure jusqu'au milieu et au-delà (texte compris) */
+function inZone(d,x){const sp=spread(),i=stNorm(cur,sp),sl=sp?(d>0?P(i+1):P(i)):P(i);if(!sl)return false;
+ const r=sl.getBoundingClientRect();return sp?(x>=r.left-2&&x<=r.right+2):true;}
+function turn(d){if(busy||$('cv').classList.contains('on'))return;const vis=$('pg').querySelector('.pp.vis');if(cuBegin(d,(vis?vis.clientHeight:600)*.85)){draw(CU.rev?[-CU.W,CU.C[1]]:[CU.W-2,CU.C[1]-2]);cuEnd(true,1);}}
+(function(){const pg=$('pg');let x0=0,y0=0,t0=0,dn=false,tg=null,lock=null,lx=0,lt=0,vx=0;
+ pg.addEventListener('pointerdown',e=>{if(busy)return;dn=true;x0=lx=e.clientX;y0=e.clientY;t0=lt=Date.now();tg=e.target;lock=null;vx=0;});
+ pg.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-x0,dy=e.clientY-y0;
+  if(lock===null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;lock=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
+   if(lock==='x'){const d=(RT?dx>0:dx<0)?1:-1;if(!inZone(d,x0)){lock='n';return;}const sl=pg.querySelector('.pp.vis'),r=sl?sl.getBoundingClientRect():{top:0};if(!cuBegin(d,y0-r.top)){lock='n';return;}pg.classList.add('cu-drag');try{pg.setPointerCapture(e.pointerId)}catch(_){}}}
+  if(lock!=='x'||!CU)return;e.preventDefault();if(!CU.g)CU.g=loc(x0,y0);cuMove(dx,dy,e.clientX,e.clientY);const now=Date.now();vx=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;});
+ pg.addEventListener('pointerup',e=>{if(!dn)return;dn=false;const dx=e.clientX-x0,dy=e.clientY-y0;
+  if(CU){const S=CU,sx=S.m?-dx:dx,f=S.rev?sx/S.W:-sx/S.W,svx=S.m?-vx:vx,fast=Math.abs(svx)>.45&&(S.rev?svx>0:svx<0);cuEnd(f>.3||fast,Math.max(1,Math.abs(vx)*2));return;}
+  if(lock===null&&Math.abs(dx)<10&&Math.abs(dy)<10&&Date.now()-t0<350&&!(tg.closest&&tg.closest('button'))){const r=pg.getBoundingClientRect(),f2=(e.clientX-r.left)/r.width;if(f2>.82)turn(RT?-1:1);else if(f2<.18)turn(RT?1:-1);}});
+ pg.addEventListener('pointercancel',()=>{dn=false;if(CU)cuEnd(false);});
+ document.addEventListener('keydown',e=>{if(!$('rd').classList.contains('on'))return;if(e.key==='ArrowRight')turn(RT?-1:1);else if(e.key==='ArrowLeft')turn(RT?1:-1);else if(e.key==='Escape')closeBook();});
+})();
+/* plein écran comme dans Sanadiya : « Quitter » en haut, compteur en bas */
+function fsSet(on){$('rd').classList.toggle('fs',on);setTimeout(()=>stLayout(cur),30);}
+
+/* ===== Bibliothèque des enfants : étagères, couverture, lecture page par page, questions, étoiles ===== */
+var IMAM=/[?&]imam=1/.test(location.search);
+var PRG="sn-kl-prog",DONE="sn-kl-done",VAL="sn-kl-valid";
+let PAGES=[],N=0,cur=0,busy=0,got=0,ans={},BK=null;
+const P=k=>$('pg').querySelector(`.pp[data-k="${k}"]`);
+function byId(id){for(var i=0;i<BOOKS.length;i++)if(BOOKS[i].id===id)return BOOKS[i];return null;}
+function cvCls(b){for(var i=0;i<SHELVES.length;i++)if(SHELVES[i][0]===b.cat)return SHELVES[i][2];return "";}
+function catName(b){for(var i=0;i<SHELVES.length;i++)if(SHELVES[i][0]===b.cat)return SHELVES[i][1];return "";}
+function nPages(b){return b.p.length+2+b.q.length+1;}
+function valid(id){return !!lsg(VAL,{})[id];}
+
+/* ---------- étagères ---------- */
+function shelves(){
+ var prog=lsg(PRG,{}),done=lsg(DONE,{});
+ var h=(KID?starBar():"")+
+  "<div class='lhead'><h1>📚 "+(IMAM?"Livres enfants : vérification":"Mes livres")+"</h1>"+
+  "<p class='mu'>"+(IMAM?"Lis chaque livre puis touche « Validé » quand il est vérifié. Les enfants voient le badge « validé par l'imam ».":"Touche un livre pour l'ouvrir. Tourne les pages avec le doigt, comme un vrai livre.")+"</p>"+
+  "<p class='tz'>Allah (Dieu) ne ressemble à rien de Sa création et n'a besoin de rien. Dans ces livres, aucun prophète, aucun Compagnon ni aucune personne n'est dessiné.</p></div>";
+ SHELVES.forEach(function(s){
+  h+="<div class='shelf'><h3>"+s[1]+"</h3><div class='tiles'>"+BOOKS.filter(function(b){return b.cat===s[0];}).map(function(b){
+   var n=nPages(b),pg=prog[b.id]||0,d=done[b.id],pc=d?100:Math.round(100*pg/(n-1)),v=valid(b.id);
+   var st=d?"<span class='ok'>✓ Lu"+(d.best?" · "+"⭐".repeat(d.best):"")+"</span>":(pg?"Page "+(pg+1)+" / "+n:b.p.length+" pages · "+b.q.length+" questions");
+   return "<button class='tile "+s[0]+"' data-b='"+b.id+"'><span class='tcov "+s[2]+"'><span class='tci'>"+SCN(b.cov)+"</span><span class='tca'>"+b.ar+"</span></span><b>"+esc(b.fr)+"</b><small>"+st+"</small>"+
+    (IMAM?"<small class='vb "+(v?"on":"")+"'>"+(v?"✔ Validé par l'imam":"⏳ En attente de vérification")+"</small>":"")+
+    "<span class='pb'><i style='width:"+pc+"%'></i></span></button>";}).join("")+"</div></div>";});
+ if(IMAM){var nv=BOOKS.filter(function(b){return valid(b.id);}).length;h+="<p class='mu' style='text-align:center'>"+nv+" livre"+(nv>1?"s":"")+" validé"+(nv>1?"s":"")+" sur "+BOOKS.length+".</p>";}
+ $("lib").innerHTML=h;
+ $("lib").querySelectorAll("[data-b]").forEach(function(t){t.addEventListener("click",function(){openBook(t.getAttribute("data-b"));});});
+}
+window.onStars=function(){var e=document.querySelector(".stars");if(e)e.outerHTML=starBar();};
+function starBar(){var s=stars(),nb=Object.keys(s.b).length;return "<div class='stars'><span>⭐ "+s.t+" étoile"+(s.t>1?"s":"")+"</span><span>🏅 "+nb+" badge"+(nb>1?"s":"")+"</span></div>";}
+
+/* ---------- pages d'un livre ---------- */
+function build(b){
+ var S=b.p.length,T=esc(b.fr),v=valid(b.id),qp=S+2;
+ PAGES=["<div class='rcard'><p class='lb'>"+catName(b)+"</p><div class='orn'>❦</div><div class='tar'>"+b.ar+"</div><h2 style='text-align:center'>"+T+"</h2><p class='when' style='text-align:center'>"+esc(b.sub)+"<br><span class='ai"+(v?" ok":"")+"'>"+(v?"✔ validé par l'imam":"à faire vérifier par l'imam")+"</span></p>"+
+  "<div class='ill'>"+SCN(b.cov)+"</div>"+
+  "<div class='th'>Sommaire</div>"+[["L'histoire",1],["Le mot arabe",S+1],["Teste-toi",qp]].map(function(x){return "<button class='tl' data-go='"+x[1]+"'><span>"+x[0]+"</span><i></i><b>p. "+(x[1]+1)+"</b></button>";}).join("")+
+  "<p class='when' style='text-align:center;margin-top:12px'>Glisse la page avec le doigt pour commencer ➜</p></div>"];
+ b.p.forEach(function(p,n){
+  PAGES.push("<div class='rcard'><p class='lb'>"+T+" · page "+(n+1)+" / "+S+"</p><div class='ill'>"+SCN(p.sc)+"</div><p>"+esc(p.t)+"</p>"+
+   (p.ar?"<div class='rq'><p class='ar'>"+p.ar+"</p><p class='tr'>"+esc(p.tr)+"</p>"+(p.fr2?"<p class='fr'>"+esc(p.fr2)+"</p>":"")+"<span class='src'>"+esc(p.s)+"</span></div>":"<span class='src'>📖 "+esc(p.s)+"</span>")+
+   (p.s2?"<span class='src' style='display:block;margin-top:4px'>📖 "+esc(p.s2)+"</span>":"")+
+   (n===S-1?"<div class='lesson'><b>Ce que j'apprends :</b> "+esc(b.le)+"</div>":"")+"</div>");});
+ PAGES.push("<div class='rcard'><p class='lb'>"+T+"</p><h2>Le mot arabe du livre</h2><div class='bigar'>"+b.w.w+"</div><div class='facts'><div><b>Se lit</b>"+esc(b.w.f)+"</div><div><b>Où dans l'histoire ?</b>Page "+b.w.pg+" de l'histoire</div></div><p>"+esc(b.w.d)+"</p></div>");
+ b.q.forEach(function(q,qi){PAGES.push("<div class='rcard'><p class='lb'>"+T+" · question "+(qi+1)+" / "+b.q.length+"</p><h2>Teste-toi</h2>"+(qi===0?"<p class='when'>Si tu ne sais pas, touche « Je ne sais pas » : on ne répond pas au hasard.</p>":"")+"<div class='qq'><p>"+esc(q.q)+"</p><div class='opts'>"+q.o.map(function(o,i){return "<button class='opt' data-q='"+qi+"' data-i='"+i+"'>"+esc(o)+"</button>";}).join("")+"<button class='opt idk' data-q='"+qi+"' data-i='-1'>🤔 Je ne sais pas</button></div><div class='fb'></div></div></div>");});
+ PAGES.push("<div class='rcard' style='text-align:center'><p class='lb'>"+T+"</p><div class='orn' style='margin-top:18px'>❦</div><h2>Bravo ! Tu as fini le livre.</h2><div class='stars2' id='st'></div><p class='when' id='stt'></p>"+
+  (IMAM?"<button class='back' id='vbtn'></button>":"")+"<button class='back' onclick='closeBook()'>Retour à la bibliothèque</button></div>");
+ N=PAGES.length;
+ $("pg").innerHTML=PAGES.map(function(h,k){return "<div class='pp' data-k='"+k+"'>"+h+"<div class='pn'><span>"+(k+1)+"</span></div></div>";}).join("");
+ if(IMAM)vbtn();
+}
+function vbtn(){var b=$("vbtn");if(!b||!BK)return;var v=valid(BK.id);b.textContent=v?"✔ Validé (toucher pour retirer)":"Validé par l'imam";b.style.background=v?"#2f8f5b":"#8a5a1a";b.onclick=function(){var m=lsg(VAL,{});if(m[BK.id])delete m[BK.id];else m[BK.id]=today();lss(VAL,m);vbtn();};}
+function show(i){stLayout(i);}
+
+/* réponses */
+$("pg").addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g){show(+g.getAttribute("data-go"));return;}
+ var b=e.target.closest(".opt");if(!b||!BK)return;var qi=+b.getAttribute("data-q"),i=+b.getAttribute("data-i");if(ans[qi]!==undefined)return;ans[qi]=i;var q=BK.q[qi],pp=b.closest(".pp");
+ pp.querySelectorAll(".opt").forEach(function(x){x.disabled=true;});pp.querySelector(".opt[data-i='"+q.a+"']").classList.add("ok");
+ var fb=pp.querySelector(".fb");if(i===q.a){got++;fb.textContent="✅ Bravo ! "+q.e;}else{if(i>=0)b.classList.add("ko");fb.textContent=(i<0?"Pas grave, voici la réponse. ":"Presque ! ")+q.e;}
+ fb.textContent+=" ➜ Tourne la page.";});
+
+/* progression et étoiles */
+window.onPage=function(c){if(!BK)return;var p=lsg(PRG,{});p[BK.id]=c;lss(PRG,p);
+ if(c>=N-2){var e=$("st");if(!e)return;var n=1+got,d=lsg(DONE,{}),old=d[BK.id]?d[BK.id].best||0:0;
+  e.textContent="⭐".repeat(n)+"☆".repeat(BK.q.length+1-n);
+  var gain=Math.max(0,n-old);$("stt").textContent=gain?("+"+gain+" étoile"+(gain>1?"s":"")+" : 1 pour la lecture, 1 par bonne réponse."):"Tu as déjà gagné ces étoiles. Relis le livre quand tu veux !";
+  if(!d[BK.id]||n>old){d[BK.id]={best:n,date:today()};lss(DONE,d);if(gain)addStars(gain);
+   var nb=Object.keys(d).length;if(nb>=1)award("lv1");if(nb>=5)award("lv5");if(nb>=BOOKS.length)award("lvall");}}};
+
+/* ouverture / fermeture : couverture en cuir qui s'ouvre, comme les Compagnons */
+function openBook(id){var b=byId(id);if(!b)return;BK=b;try{localStorage.setItem("sn-kl-last",id);}catch(e){}ans={};got=0;build(b);setSpread();
+ var pg=lsg(PRG,{})[id]||0;if(pg>=N-1)pg=0;stLayout(pg);
+ $("bt").textContent=b.fr;
+ var f=$("cvf");$("bkc").className="bkc "+cvCls(b);
+ f.innerHTML="<span class='cvx-tex'></span><span class='cvx-band'></span>"+["tl","tr","bl","br"].map(function(c){return "<span class='cvx-o "+c+"'>"+ORN+"</span>";}).join("")+
+  "<span class='ck'>"+catName(b)+"</span><span class='cvx-ill'>"+SCN(b.cov)+"</span><span class='ca'>"+b.ar+"</span><h2 class='cf'>"+esc(b.fr)+"</h2><span class='cs'>"+b.p.length+" pages · mot arabe · "+b.q.length+" questions</span><span class='co'>"+(pg?"Reprendre à la page "+(pg+1):"Ouvrir le livre")+"</span>";
+ $("cv").classList.remove("opening","gone");$("cv").classList.add("on");$("rd").classList.add("on");document.body.style.overflow="hidden";full(true);}
+function full(on){try{if(parent!==window&&parent.__frFull)parent.__frFull(on);}catch(e){}setTimeout(function(){if(BK&&N)stLayout(cur);},60);}
+function closeBook(){$("rd").classList.remove("on","fs");$("cv").classList.remove("on","opening","gone");document.body.style.overflow="";BK=null;full(false);shelves();}
+function openCover(){var v=$("cv");if(v.classList.contains("opening"))return;rustle(1);v.classList.add("opening");setTimeout(function(){v.classList.add("gone");},750);setTimeout(function(){v.classList.remove("on","opening","gone");},1250);}
+var ORN="<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.3' aria-hidden='true'><path d='M2 12C2 6 6 2 12 2M6 12c0-3.3 2.7-6 6-6M12 2v4M2 12h4M9 9l3 3'/><circle cx='12' cy='12' r='1.6' fill='currentColor'/></svg>";
+$("bkc").addEventListener("click",openCover);$("bkc").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")openCover();});
+
+/* bouton retour du téléphone (Sanadiya demande d'abord à la page) */
+window.__back=function(){if($("rd").classList.contains("fs")){fsSet(false);return true;}if($("rd").classList.contains("on")){closeBook();return true;}return false;};
+shelves();
+(function(){var m=/[?&]b=([\w-]+)/.exec(location.search);if(m&&byId(m[1]))openBook(m[1]);})();
+
+</script>
+</body>
+</html>
