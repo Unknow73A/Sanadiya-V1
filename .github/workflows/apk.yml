@@ -1,4 +1,4 @@
-# Version 5 (29/11) : widgets Android (fichier android-widgets.txt)
+# Version 6 (29/11) : widgets compacts et aperçus dans le menu Widgets
 # Sanadiya : fabrique l'APK Android (Capacitor) à partir des fichiers du dépôt.
 # À placer dans le dépôt sous le nom : .github/workflows/apk.yml
 # Le résultat est publié dans « Releases » : Sanadiya.apk
@@ -105,6 +105,13 @@ jobs:
           man = 'android/app/src/main/AndroidManifest.xml'
           for i in range(1, len(parts), 2):
               p, body = parts[i].strip(), parts[i + 1]
+              if p.startswith('b64:'):
+                  import base64
+                  f = os.path.join('android/app/src/main', p[4:])
+                  os.makedirs(os.path.dirname(f), exist_ok=True)
+                  open(f, 'wb').write(base64.b64decode(body))
+                  print('widget (image):', p[4:])
+                  continue
               if p in ('MANIFEST', 'MANIFEST_PERM'):
                   m = open(man, encoding='utf-8').read()
                   if p == 'MANIFEST':
