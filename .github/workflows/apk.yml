@@ -1,4 +1,4 @@
-# Version 4 (29/11) : clés lues dans Secrets OU Variables
+# Version 5 (29/11) : widgets Android (fichier android-widgets.txt)
 # Sanadiya : fabrique l'APK Android (Capacitor) à partir des fichiers du dépôt.
 # À placer dans le dépôt sous le nom : .github/workflows/apk.yml
 # Le résultat est publié dans « Releases » : Sanadiya.apk
@@ -48,7 +48,7 @@ jobs:
           done
           cd cap
           npm init -y >/dev/null
-          npm i @capacitor/core@7.6.11 @capacitor/cli@7.6.11 @capacitor/android@7.6.11 @capacitor/local-notifications@7.0.7
+          npm i @capacitor/core@7.6.11 @capacitor/cli@7.6.11 @capacitor/android@7.6.11 @capacitor/local-notifications@7.0.7 @capacitor/preferences@7.0.4
           cat > capacitor.config.json <<'EOF'
           {"appId":"com.sanadiya.app","appName":"Sanadiya","webDir":"www",
            "android":{"adjustMarginsForEdgeToEdge":"disable"},
@@ -95,6 +95,30 @@ jobs:
               }
           }
           EOF
+
+          # Widgets de l'écran d'accueil (fichier à plat android-widgets.txt)
+          if [ -f ../android-widgets.txt ]; then
+          python3 - <<'PY'
+          import re, os
+          t = open('../android-widgets.txt', encoding='utf-8').read()
+          parts = re.split(r'^=== (.+?) ===\n', t, flags=re.M)
+          man = 'android/app/src/main/AndroidManifest.xml'
+          for i in range(1, len(parts), 2):
+              p, body = parts[i].strip(), parts[i + 1]
+              if p in ('MANIFEST', 'MANIFEST_PERM'):
+                  m = open(man, encoding='utf-8').read()
+                  if p == 'MANIFEST':
+                      m = m.replace('</application>', body + '\n    </application>', 1)
+                  else:
+                      m = m.replace('<application', body + '\n\n    <application', 1)
+                  open(man, 'w', encoding='utf-8').write(m)
+                  continue
+              f = os.path.join('android/app/src/main', p)
+              os.makedirs(os.path.dirname(f), exist_ok=True)
+              open(f, 'w', encoding='utf-8').write(body)
+              print('widget:', p)
+          PY
+          fi
 
           # Notifications à l'heure exacte
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />#' android/app/src/main/AndroidManifest.xml
@@ -166,3 +190,4 @@ jobs:
           body: APK Android de Sanadiya. Téléchargez Sanadiya.apk sur le téléphone.
           files: Sanadiya.apk
           make_latest: true
+          
