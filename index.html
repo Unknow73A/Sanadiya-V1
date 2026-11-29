@@ -6869,6 +6869,38 @@ try{window.addEventListener("popstate",function(){try{if(document.getElementById
 })();
 function navBack(){try{if(window.__arabBack&&window.__arabBack()){return;}}catch(e){}try{if(window.__siraBack&&window.__siraBack()){return;}}catch(e){}if(navDepth>0){history.back();}else{home();}}
 window.__navNote=function(k){navNote(k);};
+/* Geste ou bouton retour du téléphone (appelé par l'application Android) :
+   ferme d'abord ce qui est ouvert par-dessus, puis revient à la page précédente ;
+   à l'accueil, il faut refaire le geste pour quitter. Renvoie 1 (traité) ou "exit". */
+var snBackT=0;
+window.__snHwBack=function(){
+  function $i(id){return document.getElementById(id);}
+  function vis(el){try{return !!el&&!el.hidden&&getComputedStyle(el).display!=="none";}catch(e){return false;}}
+  function esc(el){try{el.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));}catch(e){}}
+  function shut(el,sel){esc(el);if(document.body.contains(el)&&vis(el)){var b=el.querySelector(sel);if(b){b.click();}}}
+  try{
+    if($i("kid-ov")){return 1;}
+    var o;
+    if(vis(o=$i("imcode"))){o.remove();return 1;}
+    if(vis(o=$i("rmk-ov"))){shut(o,"button[aria-label],.rmk-x");return 1;}
+    if(vis(o=$i("rd-ov"))){esc(o);return 1;}
+    if($i("dhov")){dhExit();return 1;}
+    if(vis(o=$i("hd-ov"))){shut(o,"[data-hd='close']");return 1;}
+    try{if(window.__dk&&__dk.popOpen&&__dk.popOpen()){__dk.popClose();return 1;}}catch(e){}
+    if(vis(o=$i("dk-ov"))){shut(o,"#dk-x");return 1;}
+    var sd=$i("setdrawer");if(sd&&!sd.hidden){setDrawer(false);return 1;}
+    if(document.body.classList.contains("srch-open")){srchOpen(false);return 1;}
+    var bh=$i("bib-host");if(bh&&bh.classList.contains("full")){try{var bf=bh.querySelector("iframe");bf.contentDocument.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}));}catch(e){}return 1;}
+    if(navDepth>0){navBack();return 1;}
+    if(navLast!=="home"){navBack();if(navLast==="home"){navDepth=0;try{history.replaceState({sn:1},"","#home");}catch(e){}}return 1;}
+  }catch(e){}
+  var now=Date.now();
+  if(now-snBackT<2500){return "exit";}
+  snBackT=now;
+  try{toast(LANG==="bs"?"Ponovite pokret nazad za izlaz":"Refaites le geste retour pour quitter");}catch(e){}
+  return 1;
+};
+
 
 var TODO=[
  {id:"i1",go:"les:"+IMAQ[0],fr:["Cours de l'imam : l'importance de la croyance","Croyance · cours 1"],bs:["Imamova lekcija: važnost vjerovanja","Vjerovanje · lekcija 1"]},
@@ -8250,42 +8282,102 @@ if(!k)return;var n=0,t=setInterval(function(){var b=document.querySelector("#tab
 <script>
 (function(){
 var bs=(document.documentElement.lang||"fr").slice(0,2)==="bs";
-var X={ttl:bs?"Brojač zikra":"Compteur de dhikr",tap:bs?"Dodirni za brojanje":"Touche pour compter",of:bs?"od":"sur",free:bs?"Slobodno":"Libre",rst:bs?"Ponovo":"Remettre à zéro",undo:bs?"− 1":"− 1",cl:bs?"Zatvori":"Fermer",ok:bs?"Cilj dostignut. Hvala Allahu.":"Objectif atteint. Qu’Allah accepte.",vib:bs?"Vibracija":"Vibration",open:bs?"Otvori brojač zikra":"Ouvrir le compteur de dhikr",plus:bs?"Dodaj 1":"Ajouter 1",flo:bs?"Brojač zikra (plutajući)":"Compteur de dhikr (flottant)",off:bs?"Smanji u gumb":"Réduire en bouton"};
-var K="sn-dhikr",S={n:0,t:33,v:1,on:0};
+var X={ttl:bs?"Brojač zikra":"Compteur de dhikr",tap:bs?"Dodirni za brojanje":"Touche pour compter",of:bs?"od":"sur",free:bs?"Slobodno":"Libre",rst:bs?"Ponovo":"Remettre à zéro",undo:"− 1",cl:bs?"Zatvori":"Fermer",ok:bs?"Cilj dostignut. Hvala Allahu.":"Objectif atteint. Qu’Allah accepte.",vib:bs?"Vibracija":"Vibration",open:bs?"Otvori brojač zikra":"Ouvrir le compteur de dhikr",plus:bs?"Dodaj 1":"Ajouter 1",flo:bs?"Brojač zikra (plutajući)":"Compteur de dhikr (flottant)",off:bs?"Smanji u gumb":"Réduire en bouton",
+  pick:bs?"Odaberi zikr":"Choisir le dhikr",lp:bs?"Dugo pritisni za promjenu zikra":"Appui long pour changer de dhikr",seqok:bs?"Završeno. Neka Allah primi.":"Terminé. Qu’Allah accepte.",ai:bs?"Prijevod napisala umjetna inteligencija: treba ga provjeriti imam.":"Traduction écrite par l’IA : à faire vérifier par l’imam."};
+/* Formules : [clé, nom fr, nom bs, phonétique, arabe, sens fr, sens bs] — sens écrits par l'IA, à faire vérifier par l'imam */
+var F=[
+ ["tsb","Tasbîh","Tesbih","Subhâna Llâh","سُبْحَانَ اللهِ","Gloire à Allah","Slava Allahu"],
+ ["thm","Tahmîd","Tahmid","Al-hamdu li-Llâh","الْحَمْدُ لِلَّهِ","Louange à Allah","Hvala Allahu"],
+ ["tkb","Takbîr","Tekbir","Allâhu akbar","اللهُ أَكْبَرُ","Allah est plus grand","Allah je najveći"],
+ ["thl","Tahlîl","Tehlil","Lâ ilâha illa Llâh","لَا إِلٰهَ إِلَّا اللهُ","Nul ne mérite d’être adoré excepté Allah","Nema boga osim Allaha"],
+ ["ist","Istighfâr","Istigfar","Astaghfiru Llâh","أَسْتَغْفِرُ اللهَ","Je demande pardon à Allah","Tražim oprost od Allaha"],
+ ["sal","Salât ﷺ","Salavat ﷺ","Allâhumma salli ʿalâ Muhammad","اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ","La salât sur le Prophète ﷺ (mot gardé en arabe)","Salavat na Poslanika ﷺ"],
+ ["seq",bs?"Poslije namaza":"Après la prière",bs?"Poslije namaza":"Après la prière","","","",""],
+ ["lib",bs?"Slobodno":"Libre",bs?"Slobodno":"Libre","","","",""]];
+var THL100=["thl100","Tahlîl","Tehlil","Lâ ilâha illa Llâhu wahdahu lâ sharîka lah, lahu l-mulku wa lahu l-hamdu wa huwa ʿalâ kulli shayʾin qadîr","لَا إِلٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","Nul ne mérite d’être adoré excepté Allah, Seul, sans associé. À Lui la royauté et à Lui la louange, et Il est capable de toute chose.","Nema boga osim Allaha, Jedinog, Koji nema sudruga. Njemu pripada vlast i Njemu pripada hvala, i On je nad svime moćan."];
+/* Après la prière : Muslim n° 597 (Abu Hurayra, qu'Allah l'agrée) */
+var SEQ=[["tsb",33],["thm",33],["tkb",33],["thl100",1]];
+function fm(k){if(k==="thl100")return THL100;for(var i=0;i<F.length;i++){if(F[i][0]===k)return F[i];}return F[F.length-1];}
+var K="sn-dhikr",S={n:0,t:33,v:1,on:0,f:"lib",si:0};
 try{var j=JSON.parse(localStorage.getItem(K)||"null");if(j&&typeof j.n==="number")S=j;}catch(e){}
+if(!S.f)S.f="lib";if(typeof S.si!=="number")S.si=0;
 function save(){try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+function isSeq(){return S.f==="seq";}
+function cur(){return isSeq()?fm(SEQ[Math.min(S.si,SEQ.length-1)][0]):fm(S.f);}
+function tgt(){return isSeq()?SEQ[Math.min(S.si,SEQ.length-1)][1]:S.t;}
+function nm(f){return bs?f[2]:f[1];}
 var fab=document.createElement("div");fab.id="dk-fab";fab.hidden=true;fab.setAttribute("role","group");fab.setAttribute("aria-label",X.ttl);
-fab.innerHTML='<button type="button" id="dk-plus" aria-label="'+X.plus+'"><span id="dk-fb">0</span><span id="dk-ft"></span></button><button type="button" id="dk-more" aria-label="'+X.ttl+'">⋯</button>';
+fab.innerHTML='<span id="dk-fn"></span><button type="button" id="dk-plus" aria-label="'+X.plus+'" title="'+X.lp+'"><span id="dk-fb">0</span><span id="dk-ft"></span></button><button type="button" id="dk-more" aria-label="'+X.ttl+'">⋯</button>';
+var pop=document.createElement("div");pop.id="dk-pop";pop.hidden=true;pop.setAttribute("role","menu");pop.setAttribute("aria-label",X.pick);
 var btn=document.createElement("button");btn.id="dk-btn";btn.type="button";btn.setAttribute("aria-label",X.open);
 btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="18" cy="16" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="6" cy="16" r="2"/><circle cx="6" cy="9" r="2"/></svg><b id="dk-bb">0</b>';
 var ov=document.createElement("div");ov.id="dk-ov";ov.hidden=true;
 ov.innerHTML='<div id="dk-pn" role="dialog" aria-modal="true" aria-label="'+X.ttl+'"><div class="dk-h"><b>'+X.ttl+'</b><button type="button" id="dk-x" aria-label="'+X.cl+'">✕</button></div>'+
+'<div id="dk-fs" role="group" aria-label="'+X.pick+'"></div><div id="dk-fm"><p id="dk-ar" lang="ar" dir="rtl"></p><p id="dk-ph"></p><p id="dk-tr"></p></div><div id="dk-seq" hidden></div>'+
 '<button type="button" id="dk-tap" aria-live="off"><span id="dk-n">0</span><span id="dk-t"></span></button><div id="dk-bar"><i></i></div><div id="dk-msg" role="status" aria-live="polite"></div>'+
-'<div class="dk-row" id="dk-tg" role="group"></div><div class="dk-row"><button type="button" id="dk-u">'+X.undo+'</button><button type="button" id="dk-r">'+X.rst+'</button><button type="button" id="dk-v" aria-pressed="true">'+X.vib+'</button></div><div class="dk-row"><button type="button" id="dk-off">'+X.off+'</button></div></div>';
+'<div class="dk-row" id="dk-tg" role="group"></div><div class="dk-row"><button type="button" id="dk-u">'+X.undo+'</button><button type="button" id="dk-r">'+X.rst+'</button><button type="button" id="dk-v" aria-pressed="true">'+X.vib+'</button></div><div class="dk-row"><button type="button" id="dk-off">'+X.off+'</button></div><p id="dk-ai">'+X.ai+'</p></div>';
 function $(i){return document.getElementById(i);}
 function draw(){
-  $("dk-n").textContent=S.n;$("dk-fb").textContent=S.n;$("dk-ft").textContent=S.t?"/ "+S.t:"";fab.hidden=!S.on;btn.hidden=!!(S.on||S.hide);$("dk-bb").textContent=S.n;var sb=$("dk-set");if(sb)sb.setAttribute("aria-pressed",String(!!S.on));
-  $("dk-t").textContent=S.t?(X.of+" "+S.t):X.tap;
-  $("dk-bar").firstChild.style.width=S.t?Math.min(100,S.n/S.t*100)+"%":"0";
+  var f=cur(),t=tgt(),sq=isSeq();
+  $("dk-n").textContent=S.n;$("dk-fb").textContent=S.n;$("dk-ft").textContent=t?"/ "+t:"";fab.hidden=!S.on;btn.hidden=!!(S.on||S.hide);$("dk-bb").textContent=S.n;var sb=$("dk-set");if(sb)sb.setAttribute("aria-pressed",String(!!S.on));
+  $("dk-t").textContent=t?(X.of+" "+t):X.tap;
+  $("dk-bar").firstChild.style.width=t?Math.min(100,S.n/t*100)+"%":"0";
   [].forEach.call($("dk-tg").children,function(b){b.setAttribute("aria-pressed",String(+b.getAttribute("data-t")===S.t));});
+  $("dk-tg").hidden=sq;
   $("dk-v").setAttribute("aria-pressed",String(!!S.v));
+  [].forEach.call($("dk-fs").children,function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-f")===S.f));});
+  var has=!!f[3];$("dk-fm").hidden=!has;$("dk-ai").hidden=!has;
+  $("dk-ar").textContent=f[4]||"";$("dk-ph").textContent=f[3]||"";$("dk-tr").textContent=(bs?f[6]:f[5])||"";
+  $("dk-fn").textContent=S.f==="lib"?"":nm(f);$("dk-fn").hidden=S.f==="lib";
+  var q=$("dk-seq");q.hidden=!sq;
+  if(sq){q.innerHTML="";SEQ.forEach(function(s,i){var e=document.createElement("span");e.textContent=s[1]+" "+fm(s[0])[3].split(",")[0].replace(/ wahdahu.*$/,"");e.className=i<S.si||(i===S.si&&S.done)?"ok":(i===S.si?"on":"");q.appendChild(e);});}
+  [].forEach.call(pop.children,function(b){b.setAttribute("aria-checked",String(b.getAttribute("data-f")===S.f));});
 }
 function buzz(ms){try{if(S.v&&navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function setF(k){S.f=k;S.n=0;S.si=0;S.done=0;save();$("dk-msg").textContent="";draw();}
+function plus(){
+  if(isSeq()){
+    if(S.done){return;}
+    S.n++;var t=tgt();
+    if(S.n>=t){if(S.si<SEQ.length-1){S.si++;S.n=0;buzz([60,40,60]);}else{S.done=1;buzz([80,60,80,60,80]);$("dk-msg").textContent=X.seqok;}}
+    else{buzz(15);}
+  }else{
+    S.n++;
+    if(S.t&&S.n>=S.t){
+      var ix=-1;for(var i=0;i<6;i++){if(F[i][0]===S.f){ix=i;}}
+      if(ix>=0){var nx=F[(ix+1)%6];S.f=nx[0];S.n=0;buzz([80,60,80]);$("dk-msg").textContent=(bs?"Sljedeće: ":"Suivant : ")+nx[3];}
+      else{buzz([80,60,80]);$("dk-msg").textContent=X.ok;}
+    }else{buzz(15);}
+  }
+  save();draw();
+}
 function build(){
+  var fs=$("dk-fs");F.forEach(function(f){var b=document.createElement("button");b.type="button";b.setAttribute("data-f",f[0]);b.textContent=nm(f);b.addEventListener("click",function(){setF(f[0]);});fs.appendChild(b);});
+  F.forEach(function(f){var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");b.setAttribute("data-f",f[0]);b.innerHTML="<b></b><span></span>";b.firstChild.textContent=nm(f);b.lastChild.textContent=f[0]==="seq"?"33 · 33 · 33":(f[3]||"");b.addEventListener("click",function(){setF(f[0]);popShow(false);});pop.appendChild(b);});
   var tg=$("dk-tg");[33,99,100,0].forEach(function(t){var b=document.createElement("button");b.type="button";b.setAttribute("data-t",t);b.textContent=t?t:X.free;b.addEventListener("click",function(){S.t=t;save();$("dk-msg").textContent="";draw();});tg.appendChild(b);});
-  $("dk-tap").addEventListener("click",function(){S.n++;$("dk-msg").textContent="";if(S.t&&S.n===S.t){buzz([80,60,80]);$("dk-msg").textContent=X.ok;}else{buzz(15);}save();draw();});
-  $("dk-u").addEventListener("click",function(){if(S.n>0){S.n--;save();$("dk-msg").textContent="";draw();}});
-  $("dk-r").addEventListener("click",function(){S.n=0;save();$("dk-msg").textContent="";draw();});
+  $("dk-tap").addEventListener("click",function(){if(!isSeq())$("dk-msg").textContent="";plus();});
+  $("dk-u").addEventListener("click",function(){if(S.done){S.done=0;}else if(S.n>0){S.n--;}else if(isSeq()&&S.si>0){S.si--;S.n=tgt()-1;}save();$("dk-msg").textContent="";draw();});
+  $("dk-r").addEventListener("click",function(){S.n=0;S.si=0;S.done=0;save();$("dk-msg").textContent="";draw();});
   $("dk-v").addEventListener("click",function(){S.v=S.v?0:1;save();draw();});
   $("dk-x").addEventListener("click",close);
   ov.addEventListener("click",function(e){if(e.target===ov)close();});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!pop.hidden){popShow(false);}else if(!ov.hidden){close();}}});
 }
-function tapPlus(){S.n++;if(S.t&&S.n===S.t){buzz([80,60,80]);}else{buzz(15);}save();draw();}
-function open(){ov.hidden=false;draw();setTimeout(function(){try{$("dk-tap").focus();}catch(e){}},30);}
+/* Bouton flottant : toucher = +1 ; appui long = liste des formules */
+var lpT=null,lpDone=false;
+function popShow(v){pop.hidden=!v;if(v){draw();try{var r=fab.getBoundingClientRect(),w=document.documentElement.clientWidth;pop.style.bottom=Math.max(8,window.innerHeight-r.bottom)+"px";pop.style.right=(w-r.left+8)+"px";}catch(e){}}}
+function wireFab(){
+  var p=$("dk-plus");
+  p.addEventListener("pointerdown",function(){lpDone=false;clearTimeout(lpT);lpT=setTimeout(function(){lpDone=true;buzz(30);popShow(true);},500);});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){p.addEventListener(ev,function(){clearTimeout(lpT);});});
+  p.addEventListener("contextmenu",function(e){e.preventDefault();});
+  p.addEventListener("click",function(e){if(lpDone){lpDone=false;e.preventDefault();return;}if(!pop.hidden){popShow(false);return;}plus();});
+  document.addEventListener("pointerdown",function(e){if(!pop.hidden&&!pop.contains(e.target)&&e.target!==p&&!p.contains(e.target))popShow(false);},true);
+}
+function open(){popShow(false);ov.hidden=false;draw();setTimeout(function(){try{$("dk-tap").focus();}catch(e){}},30);}
 function close(){ov.hidden=true;try{$("dk-more").focus();}catch(e){}}
-function init(){document.body.appendChild(fab);document.body.appendChild(btn);btn.addEventListener("click",function(){S.on=1;save();draw();});document.body.appendChild(ov);build();draw();$("dk-plus").addEventListener("click",tapPlus);$("dk-more").addEventListener("click",open);$("dk-off").addEventListener("click",function(){S.on=0;save();draw();close();});
-  window.__dk={shown:function(){return !S.hide;},setShown:function(v){S.hide=v?0:1;if(!v)S.on=0;save();draw();},label:X.flo};}
+function init(){document.body.appendChild(fab);document.body.appendChild(pop);document.body.appendChild(btn);btn.addEventListener("click",function(){S.on=1;save();draw();});document.body.appendChild(ov);build();wireFab();draw();$("dk-more").addEventListener("click",open);$("dk-off").addEventListener("click",function(){S.on=0;save();popShow(false);draw();close();});
+  window.__dk={shown:function(){return !S.hide;},setShown:function(v){S.hide=v?0:1;if(!v)S.on=0;save();draw();},label:X.flo,popOpen:function(){return !pop.hidden;},popClose:function(){popShow(false);}};}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
@@ -8394,7 +8486,30 @@ document.addEventListener("pointerup",first,true);document.addEventListener("tou
 :root[data-theme="dark"]{--glb:#8EC5FF}
 .gl{color:var(--glc)!important;font-style:normal!important;font-size:inherit!important;font-weight:600;border-bottom:1.5px dotted currentColor;border-radius:0;padding:0 1px;line-height:inherit}
 </style>
-<style>#arab-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;background:var(--bg,#fbf7ee);display:none}#arab-ov.on{display:block}#arab-ov iframe{width:100%;height:100%;border:0;display:block}#sira-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;background:var(--bg,#fbf7ee);display:none}#sira-ov.on{display:block}#sira-ov iframe{width:100%;height:100%;border:0;display:block}.badge:not(.gl):not(.ok){color:#1B2A24}.badge .gl{color:inherit!important;min-height:0;display:inline}#dk-btn b{color:var(--bg)}</style>
+<style>#arab-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;background:var(--bg,#fbf7ee);display:none}#arab-ov.on{display:block}#arab-ov iframe{width:100%;height:100%;border:0;display:block}#sira-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:25;background:var(--bg,#fbf7ee);display:none}#sira-ov.on{display:block}#sira-ov iframe{width:100%;height:100%;border:0;display:block}.badge:not(.gl):not(.ok){color:#1B2A24}.badge .gl{color:inherit!important;min-height:0;display:inline}#dk-fn{max-width:84px;font:700 .62rem/1.2 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dk-fn[hidden]{display:none}
+#dk-plus{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#dk-pop{position:fixed;right:max(12px,env(safe-area-inset-right,0px));z-index:58;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:2px;min-width:200px;max-width:calc(100vw - 32px)}
+#dk-pop[hidden]{display:none}
+#dk-pop button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:40px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#dk-pop button span{font-size:.78rem;color:var(--muted)}
+#dk-pop button[aria-checked="true"]{background:var(--accent);color:var(--bg);font-weight:700}
+#dk-pop button[aria-checked="true"] span{color:var(--bg)}
+#dk-fs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#dk-fs button{flex:none;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface);cursor:pointer;white-space:nowrap}
+#dk-fs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
+#dk-fm[hidden],#dk-seq[hidden],#dk-ai[hidden],#dk-tg[hidden]{display:none}
+#dk-fm{text-align:center}
+#dk-ar{font-family:var(--font-display);font-size:1.9rem;line-height:1.8;margin:0;direction:rtl;text-align:center}
+#dk-ph{margin:0;font-weight:700}
+#dk-tr{margin:0;font-size:.88rem;color:var(--muted)}
+#dk-seq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#dk-seq span{font-size:.75rem;border:1px solid var(--line);border-radius:8px;padding:2px 8px;color:var(--muted)}
+#dk-seq span.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+#dk-seq span.ok{text-decoration:line-through}
+#dk-ai{margin:0;font-size:.72rem;color:var(--muted);text-align:center}
+#dk-pn{max-height:92vh;overflow-y:auto}
+#dk-btn b{color:var(--bg)}</style>
 <script>
 (function(){
 var ov=null,fr=null,atHome=true;
