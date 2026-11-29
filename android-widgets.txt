@@ -1,0 +1,630 @@
+# Sanadiya · widgets Android (lu par .github/workflows/apk.yml). Ne pas modifier à la main.
+=== java/com/sanadiya/app/SnWidget.java ===
+package com.sanadiya.app;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.view.View;
+import android.widget.RemoteViews;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.Calendar;
+
+/** Base des widgets Sanadiya : lit l'instantané préparé par l'application (clé sn_widget). */
+public abstract class SnWidget extends AppWidgetProvider {
+    protected abstract int layout();
+    protected abstract void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception;
+    protected String route(JSONObject s) { return "home"; }
+
+    @Override
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        for (int id : ids) render(c, m, id);
+    }
+
+    public void render(Context c, AppWidgetManager m, int id) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout());
+        JSONObject s = snap(c);
+        try {
+            if (s != null) fill(c, v, s, id);
+            else v.setTextViewText(R.id.w_head, c.getString(R.string.sn_w_open));
+        } catch (Exception e) {
+            v.setTextViewText(R.id.w_head, c.getString(R.string.sn_w_open));
+        }
+        String r = "home";
+        try { r = route(s); } catch (Exception e) { r = "home"; }
+        v.setOnClickPendingIntent(R.id.w_root, open(c, r, id * 10));
+        m.updateAppWidget(id, v);
+    }
+
+    public static JSONObject snap(Context c) {
+        try {
+            SharedPreferences p = c.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+            String j = p.getString("sn_widget", null);
+            return j == null ? null : new JSONObject(j);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static String lab(JSONObject s, String k, String def) {
+        try { JSONObject l = s.getJSONObject("labels"); return l.optString(k, def); } catch (Exception e) { return def; }
+    }
+
+    public static PendingIntent open(Context c, String route, int rq) {
+        Intent i = new Intent(c, MainActivity.class);
+        i.putExtra("sn_route", route == null ? "home" : route);
+        i.setAction("sn.open." + rq);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Moment de la journée, comme le panneau « Invocation du moment » de l'accueil. */
+    public static int momentIndex() {
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        if (h >= 4 && h < 7) return 0;
+        if (h >= 7 && h < 12) return 1;
+        if (h >= 12 && h < 16) return 2;
+        if (h >= 16 && h < 21) return 3;
+        return 4;
+    }
+
+    public static String hm(long t) {
+        Calendar k = Calendar.getInstance();
+        k.setTimeInMillis(t);
+        int h = k.get(Calendar.HOUR_OF_DAY), mi = k.get(Calendar.MINUTE);
+        return (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi;
+    }
+
+    public static JSONObject nextRem(JSONObject s) {
+        try {
+            JSONArray a = s.getJSONArray("rem");
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.getJSONObject(i);
+                if (o.getLong("at") > now) return o;
+            }
+        } catch (Exception e) { }
+        return null;
+    }
+
+    public static void show(RemoteViews v, int id, String t) {
+        if (t == null || t.length() == 0) { v.setViewVisibility(id, View.GONE); }
+        else { v.setViewVisibility(id, View.VISIBLE); v.setTextViewText(id, t); }
+    }
+
+    public static void dim(RemoteViews v, int id, boolean d) {
+        v.setTextColor(id, d ? Color.parseColor("#6F8A82") : Color.parseColor("#EEF3EF"));
+    }
+
+    public static final Class<?>[] ALL = {SnWA.class, SnWB.class, SnWC.class, SnWD.class, SnWE.class, SnWF.class, SnWG.class, SnWH.class};
+
+    public static void updateAll(Context c) {
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            for (Class<?> k : ALL) {
+                int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+                if (ids != null && ids.length > 0) {
+                    Intent i = new Intent(c, k);
+                    i.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                    i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+                    c.sendBroadcast(i);
+                }
+            }
+        } catch (Exception e) { }
+    }
+}
+=== java/com/sanadiya/app/SnWA.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** A · Dou'a du moment */
+public class SnWA extends SnWidget {
+    protected int layout() { return R.layout.sn_w_a; }
+    private JSONObject cur(JSONObject s) throws Exception { return s.getJSONArray("moments").getJSONObject(momentIndex()); }
+    protected String route(JSONObject s) {
+        try { int i = cur(s).optInt("i", -1); return i >= 0 ? "duaf-" + i : "home"; } catch (Exception e) { return "home"; }
+    }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        JSONObject m = cur(s);
+        v.setTextViewText(R.id.w_head, lab(s, "moment", "Dou'a du moment") + " · " + m.optString("title"));
+        show(v, R.id.w_ar, m.optString("ar"));
+        show(v, R.id.w_text, m.optString("ph"));
+        show(v, R.id.w_sub, m.optString("tr"));
+        v.setTextViewText(R.id.w_b1, lab(s, "read", "Lire"));
+        v.setTextViewText(R.id.w_b2, lab(s, "done", "Fait ✓"));
+        v.setOnClickPendingIntent(R.id.w_b1, open(c, route(s), id * 10 + 1));
+        v.setOnClickPendingIntent(R.id.w_b2, open(c, "fait", id * 10 + 2));
+    }
+}
+=== java/com/sanadiya/app/SnWB.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** B · Question du jour */
+public class SnWB extends SnWidget {
+    protected int layout() { return R.layout.sn_w_b; }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        v.setTextViewText(R.id.w_head, lab(s, "qdj", "Question du jour"));
+        JSONObject q = s.optJSONObject("qdj");
+        if (q == null || !q.optBoolean("open", false)) {
+            v.setTextViewText(R.id.w_title, lab(s, "qlocked", "Après un premier cours"));
+            show(v, R.id.w_sub, "");
+        } else {
+            v.setTextViewText(R.id.w_title, q.optString("q"));
+            show(v, R.id.w_sub, q.optBoolean("done", false) ? lab(s, "qdone", "Déjà répondu aujourd'hui ✓") : "");
+        }
+        v.setTextViewText(R.id.w_b1, lab(s, "answer", "Répondre"));
+        v.setTextViewText(R.id.w_b2, lab(s, "idk", "Je ne sais pas"));
+        v.setOnClickPendingIntent(R.id.w_b1, open(c, "home", id * 10 + 1));
+        v.setOnClickPendingIntent(R.id.w_b2, open(c, "home", id * 10 + 2));
+    }
+}
+=== java/com/sanadiya/app/SnWC.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** C · Série et objectif du jour */
+public class SnWC extends SnWidget {
+    protected int layout() { return R.layout.sn_w_c; }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        int n = s.optInt("streak", 0), t = s.optInt("today", 0), g = Math.max(1, s.optInt("goal", 15));
+        v.setTextViewText(R.id.w_head, lab(s, "streak", "Série"));
+        v.setTextViewText(R.id.w_big, String.valueOf(n));
+        v.setTextViewText(R.id.w_title, n > 1 ? lab(s, "days", "jours") : lab(s, "day", "jour"));
+        v.setProgressBar(R.id.w_bar, g, Math.min(t, g), false);
+        v.setTextViewText(R.id.w_sub, Math.min(t, g) + " / " + g + " " + lab(s, "qs", "questions"));
+    }
+}
+=== java/com/sanadiya/app/SnWD.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** D · Prochain rappel */
+public class SnWD extends SnWidget {
+    protected int layout() { return R.layout.sn_w_d; }
+    protected String route(JSONObject s) { return "reglages"; }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        v.setTextViewText(R.id.w_head, lab(s, "next", "Prochain rappel"));
+        JSONObject r = nextRem(s);
+        if (r == null) {
+            v.setTextViewText(R.id.w_title, lab(s, "norem", "Aucun rappel activé"));
+            v.setTextViewText(R.id.w_big, "--:--");
+            show(v, R.id.w_sub, lab(s, "openapp", "Ouvrez Sanadiya"));
+        } else {
+            v.setTextViewText(R.id.w_title, r.optString("title"));
+            v.setTextViewText(R.id.w_big, hm(r.getLong("at")));
+            show(v, R.id.w_sub, r.optString("sub"));
+        }
+    }
+}
+=== java/com/sanadiya/app/SnWE.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** E · Nom d'Allah du jour */
+public class SnWE extends SnWidget {
+    protected int layout() { return R.layout.sn_w_e; }
+    protected String route(JSONObject s) { return "noms"; }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        JSONObject n = s.getJSONObject("nom");
+        v.setTextViewText(R.id.w_head, lab(s, "nom", "Nom d'Allah"));
+        show(v, R.id.w_ar, n.optString("ar"));
+        v.setTextViewText(R.id.w_title, n.optString("tr"));
+        show(v, R.id.w_sub, n.optString("sens"));
+    }
+}
+=== java/com/sanadiya/app/SnWF.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** F · Dou'a du jour */
+public class SnWF extends SnWidget {
+    protected int layout() { return R.layout.sn_w_f; }
+    protected String route(JSONObject s) {
+        try { int i = s.getJSONObject("ddua").optInt("i", -1); return i >= 0 ? "duaf-" + i : "home"; } catch (Exception e) { return "home"; }
+    }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        JSONObject d = s.getJSONObject("ddua");
+        v.setTextViewText(R.id.w_head, lab(s, "dday", "Dou'a du jour"));
+        v.setTextViewText(R.id.w_title, d.optString("title"));
+        show(v, R.id.w_ar, d.optString("ar"));
+        show(v, R.id.w_text, d.optString("tr"));
+        show(v, R.id.w_sub, d.optString("src"));
+    }
+}
+=== java/com/sanadiya/app/SnWG.java ===
+package com.sanadiya.app;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.widget.RemoteViews;
+import org.json.JSONObject;
+
+/** G · Compteur de dhikr, utilisable sans ouvrir l'application */
+public class SnWG extends SnWidget {
+    static final String[] PH = {"Subhâna Llâh", "Al-hamdu li-Llâh", "Allâhu akbar"};
+    static final String[] AR = {"سُبْحَانَ اللهِ", "الْحَمْدُ لِلَّهِ", "اللهُ أَكْبَرُ"};
+    static final String A_PLUS = "com.sanadiya.app.DHIKR_PLUS", A_RESET = "com.sanadiya.app.DHIKR_RESET", A_NEXT = "com.sanadiya.app.DHIKR_NEXT";
+
+    protected int layout() { return R.layout.sn_w_g; }
+
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("sn_dhikr", Context.MODE_PRIVATE); }
+
+    @Override
+    public void render(Context c, AppWidgetManager m, int id) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), layout());
+        JSONObject s = snap(c);
+        try { fill(c, v, s == null ? new JSONObject() : s, id); } catch (Exception e) { }
+        v.setOnClickPendingIntent(R.id.w_root, open(c, "home", id * 10));
+        m.updateAppWidget(id, v);
+    }
+
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        SharedPreferences p = prefs(c);
+        int k = p.getInt("k", 0) % PH.length, n = p.getInt("n", 0);
+        v.setTextViewText(R.id.w_head, lab(s, "dhikr", "Dhikr"));
+        v.setTextViewText(R.id.w_title, PH[k]);
+        v.setTextViewText(R.id.w_ar, AR[k]);
+        v.setTextViewText(R.id.w_big, n + " / 33");
+        v.setOnClickPendingIntent(R.id.w_b1, act(c, A_PLUS, id * 10 + 1));
+        v.setOnClickPendingIntent(R.id.w_b2, act(c, A_RESET, id * 10 + 2));
+        v.setOnClickPendingIntent(R.id.w_title, act(c, A_NEXT, id * 10 + 3));
+    }
+
+    static PendingIntent act(Context c, String a, int rq) {
+        Intent i = new Intent(c, SnWG.class);
+        i.setAction(a);
+        return PendingIntent.getBroadcast(c, rq, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    @Override
+    public void onReceive(Context c, Intent i) {
+        String a = i == null ? null : i.getAction();
+        if (A_PLUS.equals(a) || A_RESET.equals(a) || A_NEXT.equals(a)) {
+            SharedPreferences p = prefs(c);
+            int n = p.getInt("n", 0), k = p.getInt("k", 0);
+            if (A_PLUS.equals(a)) { n++; buzz(c, n % 33 == 0 ? 120 : 25); if (n > 33) { n = 1; } }
+            else if (A_RESET.equals(a)) { n = 0; }
+            else { k = (k + 1) % PH.length; n = 0; }
+            p.edit().putInt("n", n).putInt("k", k).apply();
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            for (int id : m.getAppWidgetIds(new ComponentName(c, SnWG.class))) render(c, m, id);
+            return;
+        }
+        super.onReceive(c, i);
+    }
+
+    static void buzz(Context c, int ms) {
+        try {
+            Vibrator vb = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vb == null) return;
+            if (Build.VERSION.SDK_INT >= 26) vb.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE));
+            else vb.vibrate(ms);
+        } catch (Exception e) { }
+    }
+}
+=== java/com/sanadiya/app/SnWH.java ===
+package com.sanadiya.app;
+
+import android.content.Context;
+import android.view.View;
+import android.widget.RemoteViews;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.Calendar;
+
+/** H · Rappels du jour */
+public class SnWH extends SnWidget {
+    static final int[] T = {R.id.w_r1t, R.id.w_r2t, R.id.w_r3t, R.id.w_r4t, R.id.w_r5t};
+    static final int[] H = {R.id.w_r1h, R.id.w_r2h, R.id.w_r3h, R.id.w_r4h, R.id.w_r5h};
+    static final int[] R0 = {R.id.w_r1, R.id.w_r2, R.id.w_r3, R.id.w_r4, R.id.w_r5};
+    protected int layout() { return R.layout.sn_w_h; }
+    protected String route(JSONObject s) { return "reglages"; }
+    protected void fill(Context c, RemoteViews v, JSONObject s, int id) throws Exception {
+        v.setTextViewText(R.id.w_head, lab(s, "todayrem", "Rappels du jour"));
+        JSONArray a = s.optJSONArray("rem");
+        Calendar k = Calendar.getInstance();
+        int today = k.get(Calendar.DAY_OF_YEAR);
+        long now = System.currentTimeMillis();
+        int row = 0;
+        if (a != null) {
+            for (int i = 0; i < a.length() && row < 5; i++) {
+                JSONObject o = a.getJSONObject(i);
+                long at = o.getLong("at");
+                Calendar d = Calendar.getInstance();
+                d.setTimeInMillis(at);
+                if (d.get(Calendar.DAY_OF_YEAR) != today) continue;
+                boolean past = at <= now;
+                v.setViewVisibility(R0[row], View.VISIBLE);
+                v.setTextViewText(T[row], (past ? "✓ " : "") + o.optString("title"));
+                v.setTextViewText(H[row], hm(at));
+                dim(v, T[row], past);
+                row++;
+            }
+        }
+        for (int r = row; r < 5; r++) v.setViewVisibility(R0[r], View.GONE);
+        show(v, R.id.w_sub, row == 0 ? lab(s, "norem", "Aucun rappel activé") : "");
+    }
+}
+=== java/com/sanadiya/app/MainActivity.java ===
+package com.sanadiya.app;
+
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+import android.webkit.WebView;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    private String pendingRoute = null;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        pleinEcran();
+        takeRoute(getIntent());
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        takeRoute(intent);
+    }
+
+    private void takeRoute(Intent i) {
+        if (i != null && i.hasExtra("sn_route")) {
+            pendingRoute = i.getStringExtra("sn_route");
+            i.removeExtra("sn_route");
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (pendingRoute != null) {
+            String r = pendingRoute.replaceAll("[^a-z0-9-]", "");
+            pendingRoute = null;
+            sendRoute(r, 0);
+        }
+    }
+
+    private void sendRoute(final String r, final int tries) {
+        try {
+            final WebView w = getBridge().getWebView();
+            w.postDelayed(() -> w.evaluateJavascript(
+                "(function(){try{if(window.__snRoute){window.__snRoute('" + r + "');return 1;}}catch(e){}return 0;})()",
+                value -> { if (!"1".equals(value) && tries < 12) sendRoute(r, tries + 1); }), tries == 0 ? 300 : 700);
+        } catch (Exception e) { }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        SnWidget.updateAll(this);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) pleinEcran();
+    }
+
+    private void pleinEcran() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.hide(WindowInsetsCompat.Type.systemBars());
+        c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+}
+=== res/layout/sn_w_a.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <TextView android:id="@+id/w_ar" style="@style/SnWAr" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+  <TextView android:id="@+id/w_text" style="@style/SnWPh" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+  <TextView android:id="@+id/w_sub" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+    <TextView android:id="@+id/w_b1" style="@style/SnWBtn" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/w_b2" style="@style/SnWBtn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"/>
+  </LinearLayout>
+</LinearLayout>
+=== res/layout/sn_w_b.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <TextView android:id="@+id/w_title" style="@style/SnWTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="4" android:ellipsize="end"/>
+  <TextView android:id="@+id/w_sub" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+    <TextView android:id="@+id/w_b1" style="@style/SnWBtn" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/w_b2" style="@style/SnWBtn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"/>
+  </LinearLayout>
+</LinearLayout>
+=== res/layout/sn_w_c.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <TextView android:id="@+id/w_big" style="@style/SnWBig" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <TextView android:id="@+id/w_title" style="@style/SnWTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <ProgressBar android:id="@+id/w_bar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="6dp" android:max="15" android:progress="0" android:progressTint="#E8B84A" android:progressBackgroundTint="#2C5A4E"/>
+  <TextView android:id="@+id/w_sub" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+</LinearLayout>
+=== res/layout/sn_w_d.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <TextView android:id="@+id/w_title" style="@style/SnWTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+  <TextView android:id="@+id/w_big" style="@style/SnWBig" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <TextView android:id="@+id/w_sub" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+</LinearLayout>
+=== res/layout/sn_w_e.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <TextView android:id="@+id/w_ar" style="@style/SnWArBig" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <TextView android:id="@+id/w_title" style="@style/SnWTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <TextView android:id="@+id/w_sub" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:maxLines="3" android:ellipsize="end"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+</LinearLayout>
+=== res/layout/sn_w_f.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <TextView android:id="@+id/w_title" style="@style/SnWTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+  <TextView android:id="@+id/w_ar" style="@style/SnWAr" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+  <TextView android:id="@+id/w_text" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="3" android:ellipsize="end"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <TextView android:id="@+id/w_sub" style="@style/SnWSrc" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
+=== res/layout/sn_w_g.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <TextView android:id="@+id/w_title" style="@style/SnWTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <TextView android:id="@+id/w_ar" style="@style/SnWAr" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"/>
+  <TextView android:id="@+id/w_big" style="@style/SnWBig" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp" android:gravity="center_horizontal">
+    <TextView android:id="@+id/w_b1" style="@style/SnWBtn" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    <TextView android:id="@+id/w_b2" style="@style/SnWBtn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"/>
+  </LinearLayout>
+</LinearLayout>
+=== res/layout/sn_w_h.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/sn_w_bg">
+  <TextView android:id="@+id/w_head" style="@style/SnWHead" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <LinearLayout android:id="@+id/w_r1" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <TextView android:id="@+id/w_r1t" style="@style/SnWRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/w_r1h" style="@style/SnWRowTime" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/w_r2" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <TextView android:id="@+id/w_r2t" style="@style/SnWRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/w_r2h" style="@style/SnWRowTime" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/w_r3" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <TextView android:id="@+id/w_r3t" style="@style/SnWRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/w_r3h" style="@style/SnWRowTime" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/w_r4" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <TextView android:id="@+id/w_r4t" style="@style/SnWRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/w_r4h" style="@style/SnWRowTime" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  </LinearLayout>
+  <LinearLayout android:id="@+id/w_r5" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:paddingTop="3dp" android:paddingBottom="3dp">
+    <TextView android:id="@+id/w_r5t" style="@style/SnWRow" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/w_r5h" style="@style/SnWRowTime" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  </LinearLayout>
+  <TextView android:id="@+id/w_sub" style="@style/SnWTr" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+</LinearLayout>
+=== res/drawable/sn_w_bg.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#F206221D"/><corners android:radius="22dp"/></shape>
+=== res/drawable/sn_w_btn.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#FF0E3A31"/><corners android:radius="18dp"/></shape>
+=== res/values/sn_widgets.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="SnWHead"><item name="android:textSize">11sp</item><item name="android:textColor">#A9C4BB</item><item name="android:textStyle">bold</item><item name="android:textAllCaps">true</item><item name="android:maxLines">1</item><item name="android:ellipsize">end</item></style>
+  <style name="SnWTitle"><item name="android:textSize">15sp</item><item name="android:textColor">#EEF3EF</item><item name="android:textStyle">bold</item><item name="android:layout_marginTop">4dp</item></style>
+  <style name="SnWAr"><item name="android:textSize">21sp</item><item name="android:textColor">#EEF3EF</item><item name="android:gravity">end</item><item name="android:textDirection">rtl</item><item name="android:layout_marginTop">4dp</item></style>
+  <style name="SnWArBig"><item name="android:textSize">30sp</item><item name="android:textColor">#EEF3EF</item></style>
+  <style name="SnWPh"><item name="android:textSize">12sp</item><item name="android:textColor">#D4E7E1</item><item name="android:textStyle">bold</item><item name="android:layout_marginTop">2dp</item></style>
+  <style name="SnWTr"><item name="android:textSize">12sp</item><item name="android:textColor">#A9C4BB</item><item name="android:layout_marginTop">2dp</item></style>
+  <style name="SnWSrc"><item name="android:textSize">10sp</item><item name="android:textColor">#86A39A</item></style>
+  <style name="SnWBig"><item name="android:textSize">30sp</item><item name="android:textColor">#E8B84A</item><item name="android:textStyle">bold</item></style>
+  <style name="SnWBtn"><item name="android:textSize">12sp</item><item name="android:textColor">#4FD1B8</item><item name="android:textStyle">bold</item><item name="android:background">@drawable/sn_w_btn</item><item name="android:paddingStart">12dp</item><item name="android:paddingEnd">12dp</item><item name="android:paddingTop">6dp</item><item name="android:paddingBottom">6dp</item></style>
+  <style name="SnWRow"><item name="android:textSize">13sp</item><item name="android:textColor">#EEF3EF</item></style>
+  <style name="SnWRowTime"><item name="android:textSize">13sp</item><item name="android:textColor">#E8B84A</item><item name="android:textStyle">bold</item></style>
+  <string name="sn_w_open">Ouvrez Sanadiya</string>
+  <string name="sn_wn_a">Dou\'a du moment</string><string name="sn_wn_b">Question du jour</string><string name="sn_wn_c">Série et objectif</string><string name="sn_wn_d">Prochain rappel</string>
+  <string name="sn_wn_e">Nom d\'Allah du jour</string><string name="sn_wn_f">Dou\'a du jour</string><string name="sn_wn_g">Compteur de dhikr</string><string name="sn_wn_h">Rappels du jour</string>
+</resources>
+=== res/values-bs/sn_widgets.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sn_w_open">Otvorite Sanadiju</string>
+  <string name="sn_wn_a">Dova trenutka</string><string name="sn_wn_b">Pitanje dana</string><string name="sn_wn_c">Niz i cilj</string><string name="sn_wn_d">Sljedeći podsjetnik</string>
+  <string name="sn_wn_e">Allahovo ime dana</string><string name="sn_wn_f">Dova dana</string><string name="sn_wn_g">Brojač zikra</string><string name="sn_wn_h">Današnji podsjetnici</string>
+</resources>
+=== res/xml/sn_w_a.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="110dp" android:targetCellWidth="4" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_a" android:previewLayout="@layout/sn_w_a" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_b.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="110dp" android:targetCellWidth="4" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_b" android:previewLayout="@layout/sn_w_b" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_c.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="110dp" android:minHeight="110dp" android:targetCellWidth="2" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_c" android:previewLayout="@layout/sn_w_c" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_d.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="110dp" android:minHeight="110dp" android:targetCellWidth="2" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_d" android:previewLayout="@layout/sn_w_d" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_e.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="110dp" android:minHeight="110dp" android:targetCellWidth="2" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_e" android:previewLayout="@layout/sn_w_e" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_f.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="110dp" android:targetCellWidth="4" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_f" android:previewLayout="@layout/sn_w_f" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_g.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="110dp" android:minHeight="110dp" android:targetCellWidth="2" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_g" android:previewLayout="@layout/sn_w_g" android:widgetCategory="home_screen"/>
+=== res/xml/sn_w_h.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="250dp" android:minHeight="110dp" android:targetCellWidth="4" android:targetCellHeight="2" android:minResizeWidth="110dp" android:minResizeHeight="80dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000" android:initialLayout="@layout/sn_w_h" android:previewLayout="@layout/sn_w_h" android:widgetCategory="home_screen"/>
+=== MANIFEST ===
+        <receiver android:name=".SnWA" android:label="@string/sn_wn_a" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_a"/></receiver>
+        <receiver android:name=".SnWB" android:label="@string/sn_wn_b" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_b"/></receiver>
+        <receiver android:name=".SnWC" android:label="@string/sn_wn_c" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_c"/></receiver>
+        <receiver android:name=".SnWD" android:label="@string/sn_wn_d" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_d"/></receiver>
+        <receiver android:name=".SnWE" android:label="@string/sn_wn_e" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_e"/></receiver>
+        <receiver android:name=".SnWF" android:label="@string/sn_wn_f" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_f"/></receiver>
+        <receiver android:name=".SnWG" android:label="@string/sn_wn_g" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_g"/></receiver>
+        <receiver android:name=".SnWH" android:label="@string/sn_wn_h" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_h"/></receiver>
+=== MANIFEST_PERM ===
+    <uses-permission android:name="android.permission.VIBRATE" />
