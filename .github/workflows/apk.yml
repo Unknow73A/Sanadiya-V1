@@ -1,4 +1,4 @@
-# Version 3 (28/11) : sans setup-android, outils GitHub v5
+# Version 4 (29/11) : clés lues dans Secrets OU Variables
 # Sanadiya : fabrique l'APK Android (Capacitor) à partir des fichiers du dépôt.
 # À placer dans le dépôt sous le nom : .github/workflows/apk.yml
 # Le résultat est publié dans « Releases » : Sanadiya.apk
@@ -132,9 +132,12 @@ jobs:
 
       - name: Clé de signature
         env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 || vars.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || vars.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          KS_B64=$(printf '%s' "$KS_B64" | tr -d ' \r\n')
+          KS_PASS=$(printf '%s' "$KS_PASS" | tr -d ' \r\n')
+          echo "Clé trouvée : ${#KS_B64} caractères ; mot de passe : ${#KS_PASS} caractères"
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > $RUNNER_TEMP/sanadiya.jks
           else
