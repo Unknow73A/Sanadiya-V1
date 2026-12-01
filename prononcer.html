@@ -1,0 +1,141 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prononcer les mots</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap">
+<style>
+:root{--bg:#fbf7ee;--fg:#1d2b27;--mut:#5d6b66;--card:#fff;--line:#e3dccb;--ac:#0f6b57;--ac2:#c9a24b;--ok:#1f8a54;--no:#b3402f;--aci:#fff;color-scheme:light;--g1:color-mix(in srgb,var(--ac) 8%,var(--card));--g2:color-mix(in srgb,var(--ac2) 16%,var(--card))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--fg:#e8efe9;--mut:#9fb0aa;--card:#16241f;--line:#2a3a34;--ac:#3fb595;--ac2:#d8b560;--ok:#4cc085;--no:#e07a68;--aci:#0f1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--fg:#e8efe9;--mut:#9fb0aa;--card:#16241f;--line:#2a3a34;--ac:#3fb595;--ac2:#d8b560;--ok:#4cc085;--no:#e07a68;--aci:#0f1a17;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;margin:0;padding:12px max(12px,env(safe-area-inset-right,0px)) 40px max(12px,env(safe-area-inset-left,0px))}
+.wrap{max-width:520px;margin:0 auto}h1{font-size:1.5rem;margin:0 0 4px}.mu{color:var(--mut)}
+.k{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0}
+.ar{font-family:Amiri,serif;direction:rtl}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.phone{border:1px solid var(--line);border-radius:26px;background:var(--bg);padding:14px;box-shadow:0 8px 30px #0001}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lv button{all:unset;cursor:pointer;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px 4px;font-weight:700;font-size:.85rem;background:var(--card)}
+.lv button[aria-pressed="true"]{background:var(--ac);color:var(--aci);border-color:var(--ac)}
+.prog{display:flex;justify-content:space-between;font-size:.82rem;color:var(--mut);margin:10px 0 6px}
+.word{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.word .ar{font-size:2.9rem;line-height:1.6}
+.tr{font-weight:700}.fr{color:var(--mut);font-size:.9rem}
+.lis{all:unset;cursor:pointer;margin-top:8px;display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;background:var(--g1)}
+.mic{all:unset;cursor:pointer;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:var(--ac);color:var(--aci);font-size:2.2rem;margin:16px auto 6px;box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 35%,transparent);transition:transform .15s}
+.mic.on{transform:scale(1.08);background:var(--no);animation:p 1s infinite}
+@keyframes p{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--no) 20%,transparent)}}
+.hint{text-align:center;font-size:.85rem;color:var(--mut)}
+.res{margin-top:10px;border-radius:14px;padding:12px;text-align:center;font-weight:700;display:none}
+.res.ok{display:block;background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok)}
+.res.no{display:block;background:color-mix(in srgb,var(--no) 10%,var(--card));color:var(--no)}
+.res .heard{font-family:Amiri,serif;font-size:1.6rem;direction:rtl;display:block;color:var(--fg)}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:700;background:var(--card);min-height:44px}
+.btn.pri{background:var(--ac);color:var(--aci);border-color:var(--ac)}
+.sim{margin-top:14px;border:1px dashed var(--ac2);border-radius:14px;padding:10px;background:var(--g2)}
+.sim p{margin:0 0 6px;font-size:.8rem;font-weight:700}
+.sim .row{margin-top:0;flex-wrap:wrap}.sim .btn{font-size:.82rem;padding:8px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+[hidden]{display:none!important}
+.stars{font-size:1.1rem;letter-spacing:2px}
+.dots{display:flex;gap:5px;justify-content:center;margin:0 0 8px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.c{background:var(--ac2);outline:2px solid var(--ac2);outline-offset:2px}.dots i.ok{background:var(--ok)}.dots i.sk{background:var(--no)}
+.lis+.lis{margin-left:6px}
+.end{display:none;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 14px}
+.end b{font-size:1.3rem}.end .big{font-size:2.4rem;margin:6px 0}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.sim .btn.hot{border-color:var(--ac2);box-shadow:0 0 0 2px var(--ac2)}
+.mic:disabled{opacity:.4;cursor:default;animation:none}
+.self{display:none}.nomic .self{display:flex}
+.help{margin-top:16px;font-size:.84rem;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.help summary{font-weight:700;color:var(--fg);cursor:pointer}
+.lv small{display:block;font-size:.7rem;font-weight:600;opacity:.85}
+.warn{font-size:.82rem;color:var(--no);text-align:center;margin-top:6px}
+</style></head><body><div class="wrap" id="wrap">
+ <div class="lv" id="lv"><button data-l="0" aria-pressed="true">Mots courts<small></small></button><button data-l="1" aria-pressed="false">Mots longs<small></small></button><button data-l="2" aria-pressed="false">Phrases<small></small></button></div>
+ <div class="prog"><span id="pos"></span><span class="stars" id="st"></span></div>
+ <div class="dots" id="dots"></div>
+ <div id="play"><div class="word"><div class="ar" id="w"></div><div class="tr" id="tr"></div><div class="fr" id="fr"></div><button class="lis" id="lis">🔊 Écouter</button><button class="lis" id="slow" hidden>🐢 Lentement</button></div>
+ <button class="mic" id="mic" aria-label="Parler">🎙️</button><div class="hint" id="hint">Appuie sur le micro et dis le mot</div><div class="warn" id="warn" hidden></div>
+ <div class="res" id="res"></div>
+ <div class="row self"><button class="btn" id="selfok">✓ Je l’ai bien dit</button></div>
+ <div class="row"><button class="btn" id="idk">Je ne sais pas</button><button class="btn pri" id="nx">Mot suivant →</button></div></div>
+ <div class="end" id="end"></div>
+ <details class="help"><summary>Ce que l’outil vérifie</summary>
+ <p>Le téléphone écoute et vérifie que c’est <b>le bon mot</b>. Les voyelles et les petites variantes d’écriture (<bdi class="ar">أ</bdi>, <bdi class="ar">إ</bdi>, <bdi class="ar">آ</bdi> comme <bdi class="ar">ا</bdi> ; <bdi class="ar">ة</bdi> comme <bdi class="ar">ه</bdi> ; <bdi class="ar">ى</bdi> comme <bdi class="ar">ي</bdi>) ne comptent pas.</p>
+ <p>Il ne juge pas la finesse de chaque lettre ni le tajwîd : un mot reconnu n’est pas forcément parfaitement prononcé. Pour le Coran et les lettres difficiles, l’imam reste le maître.</p>
+ <p>Sans Internet, la reconnaissance marche si le pack de langue « arabe » est installé sur le téléphone (Réglages → Google → Saisie vocale). Pour écouter les mots, il faut une voix arabe dans la synthèse vocale du téléphone.</p>
+ <p><i>Mots et sens : à faire vérifier par l’imam.</i></p></details>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const W=[
+ [["بَاب","bâb","la porte"],["قَلَم","qalam","le stylo"],["كِتَاب","kitâb","le livre"],["بَيْت","bayt","la maison"],["شَمْس","shams","le soleil"],["قَمَر","qamar","la lune"],["مَاء","mâ’","l’eau"],["نُور","nûr","la lumière"]],
+ [["مَسْجِد","masjid","la mosquée"],["مَدْرَسَة","madrasa","l’école"],["صَلَاة","ṣalât","la prière"],["وُضُوء","wuḍû’","les ablutions"],["صِيَام","ṣiyâm","le jeûne"],["شُكْرًا","shukran","merci"]],
+ [["بِسْمِ اللَّهِ","bismillâh","au nom d’Allah"],["الْحَمْدُ لِلَّهِ","al-ḥamdu lillâh","la louange est à Allah"],["السَّلَامُ عَلَيْكُمْ","as-salâmu ʿalaykum","que la paix soit sur vous"],["جَزَاكَ اللَّهُ خَيْرًا","jazâka-llâhu khayran","qu’Allah te récompense en bien"],["سُبْحَانَ اللَّهِ","subḥâna-llâh","gloire à Allah"]]];
+const KEY="sn-pron";
+let lv=0,i=0,tries=0,stars=0,state=[],listening=false,busy=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+/* --- moteur voix : appli Android (SnVoice) ou navigateur --- */
+function capOf(){for(const w of [window,(()=>{try{return parent}catch(e){}})(),(()=>{try{return top}catch(e){}})()]){try{if(w&&w.Capacitor&&w.Capacitor.isNativePlatform&&w.Capacitor.isNativePlatform())return w.Capacitor;}catch(e){}}return null;}
+const CAP=capOf();let NV=null;
+try{if(CAP)NV=(CAP.Plugins&&CAP.Plugins.SnVoice)||(CAP.registerPlugin&&CAP.registerPlugin("SnVoice"));}catch(e){NV=null;}
+const WR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let engine=null,webRec=null;
+async function detect(){
+ if(NV){try{const a=await NV.available();if(a&&a.stt){engine="native";return;}}catch(e){}}
+ if(WR&&!CAP){engine="web";return;}
+ engine=null;}
+function listenNative(){return NV.listen({lang:"ar-SA"}).then(r=>(r&&r.matches)||[]);}
+function listenWeb(){return new Promise((ok,ko)=>{const r=new WR();webRec=r;r.lang="ar-SA";r.maxAlternatives=5;r.interimResults=false;let got=[];
+ r.onresult=e=>{const res=e.results[0];for(let k=0;k<res.length;k++)got.push(res[k].transcript);};
+ r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")ok([]);else ko(e.error);};
+ r.onend=()=>{webRec=null;ok(got);};try{r.start();}catch(e){ko("start");}});}
+function stopEngine(){try{if(engine==="native")NV.stop();else if(webRec)webRec.stop();}catch(e){}}
+function say(rate){const w=cur()[0];
+ if(NV){NV.speak({text:w,rate:rate}).then(()=>hint(rate<1?"🐢 Écoute lente…":"🔊 Écoute…")).catch(()=>hint("Pas de voix arabe sur ce téléphone : ajoute-la dans Réglages → Synthèse vocale."));return;}
+ try{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(w);u.lang="ar-SA";u.rate=rate;const v=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);hint(rate<1?"🐢 Écoute lente…":"🔊 Écoute…");return;}}catch(e){}
+ hint("Pas de voix arabe disponible ici.");}
+/* --- comparaison --- */
+function norm(s){return s.replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[ؤئ]/g,"ء").replace(/[^\u0621-\u064A]/g,"");}
+function match(list){const t=norm(cur()[0]);for(const h of list){const n=norm(h);if(n===t||(t.length>=3&&n.includes(t)))return h;}return null;}
+/* --- interface --- */
+function cur(){return W[lv][i];}
+function hint(t){$("hint").textContent=t;}
+function lvLabels(){const s=load();document.querySelectorAll("#lv button").forEach(b=>{const l=+b.dataset.l,best=(s.best||{})[l];b.querySelector("small").textContent=best!=null?"⭐ "+best+" / "+W[l].length*3:"";b.setAttribute("aria-pressed",String(l===lv));});}
+function newLevel(l){lv=l;i=0;stars=0;state=W[lv].map(()=>"");$("play").hidden=false;$("end").style.display="none";const s=load();s.lv=l;save(s);lvLabels();show();}
+function dots(){$("dots").innerHTML=W[lv].map((_,k)=>`<i class="${k===i?"c ":""}${state[k]}"></i>`).join("");}
+function show(){setListening(false);const w=cur();$("w").textContent=w[0];$("tr").textContent=w[1];$("fr").textContent=w[2];
+ $("pos").textContent=`${i+1} / ${W[lv].length}`;$("st").textContent="⭐ "+stars;$("res").className="res";$("res").innerHTML="";tries=0;
+ hint(engine?"Appuie sur le micro et dis le mot":"Écoute, dis le mot à voix haute, puis appuie sur « Je l’ai bien dit »");$("nx").textContent=i===W[lv].length-1?"Voir le bilan →":"Mot suivant →";$("slow").hidden=true;dots();}
+function setListening(on){listening=on;$("mic").classList.toggle("on",on);$("mic").setAttribute("aria-label",on?"Arrêter":"Parler");}
+function win(g,heard){if(state[i]===""){stars+=g;state[i]="ok";}const r=$("res");r.className="res ok";r.innerHTML=`✓ Bien dit ! ${"⭐".repeat(g)}`+(heard?`<span class="heard"></span>`:"");if(heard)r.querySelector(".heard").textContent=heard;hint("Bravo !");$("st").textContent="⭐ "+stars;dots();}
+async function micTap(){if(busy){stopEngine();return;}
+ if(state[i]==="ok"){hint("Déjà réussi ✓ — passe au mot suivant");return;}
+ busy=true;setListening(true);hint("J’écoute… dis le mot");$("warn").hidden=true;let list=[];
+ try{list=engine==="native"?await listenNative():await listenWeb();}
+ catch(e){busy=false;setListening(false);const w=$("warn");w.hidden=false;w.textContent=String(e).includes("permission")||String(e).includes("not-allowed")?"Le micro n’est pas autorisé. Autorise-le dans les réglages du téléphone pour Sanadiya.":"Le micro n’a pas marché. Vérifie la connexion ou le pack de langue arabe, puis réessaie.";hint("Appuie sur le micro pour réessayer");return;}
+ busy=false;setListening(false);const r=$("res");
+ if(!list.length){r.className="res no";r.innerHTML="Je n’ai rien entendu. Parle un peu plus fort, près du téléphone.";hint("Appuie sur le micro pour réessayer");return;}
+ tries++;const h=match(list);
+ if(h){win(Math.max(1,4-tries),h);}
+ else{r.className="res no";r.innerHTML=`J’ai entendu :<span class="heard"></span>${tries>=2?"Écoute lentement, puis réessaie.":"Écoute le modèle et réessaie."}`;r.querySelector(".heard").textContent=list[0];
+  hint("Appuie sur le micro pour réessayer");if(tries>=2)$("slow").hidden=false;}}
+$("mic").onclick=micTap;
+$("selfok").onclick=()=>{if(state[i]==="")win(1,"");};
+$("lis").onclick=()=>say(1);$("slow").onclick=()=>say(.6);
+$("idk").onclick=()=>{if(busy)stopEngine();const w=cur();if(state[i]==="")state[i]="sk";dots();const r=$("res");r.className="res ok";r.innerHTML=`Voici le mot :<span class="heard"></span><span></span><br><small style="font-weight:600">Écoute-le, puis essaie quand même.</small>`;r.querySelector(".heard").textContent=w[0];r.children[1].textContent=w[1]+" · "+w[2];$("slow").hidden=false;say(.8);};
+$("nx").onclick=()=>{if(busy)stopEngine();if(i<W[lv].length-1){i++;show();}else end();};
+function end(){setListening(false);const n=W[lv].length,ok=state.filter(x=>x==="ok").length,miss=W[lv].filter((_,k)=>state[k]!=="ok");
+ const s=load();s.best=s.best||{};if(s.best[lv]==null||stars>s.best[lv])s.best[lv]=stars;save(s);lvLabels();
+ $("play").hidden=true;$("dots").innerHTML="";const e=$("end");e.style.display="block";
+ e.innerHTML=`<b>Niveau terminé</b><div class="big">⭐ ${stars} / ${n*3}</div><p>${ok} mot${ok>1?"s":""} bien dit${ok>1?"s":""} sur ${n}.</p>`+
+ (miss.length?`<p class="mu" style="margin:0">À revoir :</p><p class="ar" style="font-size:1.5rem;margin:4px 0 10px">${miss.map(m=>m[0]).join(" · ")}</p>`:`<p>Tout est réussi, mâ shâ’ Allah !</p>`)+
+ `<div class="row"><button class="btn" id="again">↻ Recommencer</button>${lv<2?`<button class="btn pri" id="nlv">Niveau suivant →</button>`:""}</div>`;
+ $("again").onclick=()=>newLevel(lv);if($("nlv"))$("nlv").onclick=()=>newLevel(lv+1);}
+$("lv").onclick=e=>{const b=e.target.closest("button");if(b){if(busy)stopEngine();newLevel(+b.dataset.l);}};
+detect().then(()=>{document.body.classList.toggle("nomic",!engine);$("mic").disabled=!engine;
+ if(!engine){const w=$("warn");w.hidden=false;w.textContent="Le micro n’est pas disponible ici : tu peux t’entraîner en écoutant, puis t’évaluer toi-même.";}
+ newLevel(+(load().lv||0));});
+</script></body></html>

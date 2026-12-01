@@ -19,7 +19,33 @@ nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0}nav button{white-space:n
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.opt button{padding:12px}.opt .good{background:var(--ok);color:#fff;border-color:var(--ok)}.opt .bad{background:var(--no);color:#fff;border-color:var(--no)}
 .nibl select{font:inherit;font-size:14px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pad{position:relative;width:100%;aspect-ratio:1/1;max-width:420px;margin:8px auto;border:2px dashed #CFC6B0;border-radius:16px;background:#FFFDF6;touch-action:none}
+.wcard .wtop{position:sticky;top:0;z-index:5;background:var(--card);margin:-4px -4px 6px;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+.wcard .wnav{margin:0 0 4px}.wcard .wmodes{flex-wrap:nowrap;align-items:center;gap:6px}
+.wcard .wmodes>button{flex:1;padding:6px 6px;min-height:38px;white-space:nowrap;font-size:.9rem}
+.wcard .pad+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.wcard .pad+.row>button{padding:8px 4px;white-space:nowrap;font-size:.86rem;min-width:0}.wcard .pad+.row .score{grid-column:1/-1}
+.wopt{flex:none;position:relative}.wopt>summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-weight:700;white-space:nowrap;background:var(--card)}
+.wopt>summary::-webkit-details-marker{display:none}
+.wopt[open]>div,.wopt[open]>p{position:relative}
+.wopt[open]{position:static}
+.wopt[open]>.row{position:absolute;right:0;top:calc(100% + 6px);z-index:6;width:min(300px,86vw);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.18);flex-direction:column;align-items:stretch}
+.wcard .pad{width:min(100%,calc(100dvh - 300px));min-width:220px}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;touch-action:none}
+.pgrip{position:absolute;right:0;bottom:0;width:44px;height:44px;z-index:6;cursor:nwse-resize;touch-action:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:6px}
+.pgrip svg{width:22px;height:22px;opacity:.8}
+.pflt{position:absolute;top:6px;right:6px;z-index:6;width:36px;height:36px;border-radius:10px;border:1px solid #CFC6B0;background:rgba(255,253,246,.92);color:#0b6b5d;font-size:1.05rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:0}
+.fbar{display:none;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.fdrag{flex:1;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;background:#e6efe9;color:#0b6b5d;font-weight:600;font-size:.88rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.fdock{min-height:40px;padding:0 12px;font-size:.85rem;white-space:nowrap}
+.fwin.float{position:fixed;z-index:60;margin:0;padding:8px;background:var(--card,#fffdf8);border:2px solid #0b6b5d;border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.28);container-type:inline-size;box-sizing:border-box}
+.fwin.float{max-height:calc(100dvh - 8px);overflow:auto}
+.fwin.float .score{display:block;max-height:4.6em;overflow:auto;font-size:.8rem;line-height:1.35}
+.fwin.float .fbar{display:flex}.fwin.float .pflt{display:none}
+.fwin.float .pad{margin:0}
+.fwin.float .pad+.row{margin-top:6px}
+.fwin.float .pad+.row>button{font-size:.8rem;padding:8px 2px}
+.fwin.float .thk{margin-top:6px;font-size:.8rem}
+@container (max-width:300px){.fwin.float .pad+.row{grid-template-columns:repeat(2,minmax(0,1fr))}.fwin.float .thk span{display:none}}
+.thk{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:.88rem}.thk span{white-space:nowrap}.thk input{flex:1;min-width:0;accent-color:#0b6b5d}.thk b{min-width:3.4em;text-align:right;font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .score{font-weight:700}.tbl{width:100%;border-collapse:collapse}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:center}
 h2{font-size:17px;margin:14px 0 6px}
@@ -30,6 +56,14 @@ h2.g{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mu
 .tile{text-align:start;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:5.4rem;display:flex;flex-direction:column;gap:2px;justify-content:space-between;background:var(--g1);width:100%}
 .tile.k2{background:var(--g2)}.tile.k3{background:var(--g3)}.tile.k4{background:var(--g4)}
 .tile .emo{font-size:1.7rem;line-height:1.1;display:block}.tile b{font-size:.9rem;line-height:1.2}.tile small{color:var(--mut);font-size:.74rem;line-height:1.25}
+/* blocs compacts (gain de place) */
+.tiles{gap:6px}
+.tile{display:grid;grid-template-columns:2.1rem minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:0;align-items:center;align-content:center;min-height:3.5rem;padding:7px 10px}
+.tile .emo{grid-row:1/3;font-size:1.35rem;line-height:1;text-align:center}
+.tile .emo .ar{font-size:1.15rem!important;white-space:nowrap}
+.tile b{font-size:.86rem;align-self:end}
+.tile small{font-size:.7rem;align-self:start;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+h2.g{margin:12px 0 5px}
 .grid .lt{border-radius:14px;background:var(--g1)}.grid .lt:nth-child(4n+2){background:var(--g2)}.grid .lt:nth-child(4n+3){background:var(--g3)}.grid .lt:nth-child(4n){background:var(--g4)}
 .phon{text-align:center;font-size:19px;font-weight:600;color:var(--ac);margin:8px 0 -2px;line-height:1.35}.exsum{display:flex;gap:12px;align-items:center}.ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none}.ring i{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px}
 .exlv{display:flex;gap:10px;align-items:center;width:100%;text-align:start;margin:0 0 8px;padding:10px 12px;border-radius:16px}.exlv .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--line);flex:none}.exlv .tx{flex:1;min-width:0}.exlv small{display:block;color:var(--mut);font-size:13px}.exlv .st{color:var(--ac2);white-space:nowrap}
@@ -77,7 +111,7 @@ R.home=function(){function tl(k,e,t1,s){return "<button class='tile k"+k+"' data
  tl(2,["vow","✨"],T("Voyelles et signes","Vokali i znakovi"),T("Harakât, chadda, tanwîn","Harekati, šedda, tenvin"))+"</div>"+
  "<h2 class='g'>"+T("S’entraîner","Vježba")+"</h2><div class='tiles'>"+
  tl(3,["read","📖"],T("Lire (exercices)","Čitanje (vježbe)"),T("Quiz de 10 questions","Kviz od 10 pitanja"))+
- tl(4,["write","✍️"],T("Écrire au stylet","Pisanje olovkom"),T("Qalam, gomme, correction","Kalem, gumica, ispravak"))+tl(2,["ex","🏅"],T("Exercices d’écriture","Vježbe pisanja"),T("8 niveaux, étoiles et progression","8 nivoa, zvjezdice i napredak"))+"</div>"+src();};
+ tl(1,["guide","🖋️"],T("Écriture guidée","Vođeno pisanje"),T("Trait par trait, 4 formes, révision","Potez po potez, 4 oblika, ponavljanje"))+tl(4,["write","✍️"],T("Écrire au stylet","Pisanje olovkom"),T("Qalam, gomme, correction","Kalem, gumica, ispravak"))+tl(2,["ex","🏅"],T("Exercices d’écriture","Vježbe pisanja"),T("8 niveaux, étoiles et progression","8 nivoa, zvjezdice i napredak"))+tl(3,["pron","🎙️"],T("Prononcer les mots","Izgovor riječi"),T("Le micro vérifie le mot dit","Mikrofon provjerava riječ"))+"</div>"+src();};
 R.alpha=function(){
  M.innerHTML="<div class='card'><b>"+T("Le sens de l’écriture","Smjer pisanja")+"</b><p class='note'>"+T("L’arabe s’écrit de droite à gauche. L’alphabet a 28 lettres ; la plupart s’attachent à la suivante et changent de forme : début, milieu, fin.","Arapski se piše zdesna nalijevo. Abeceda ima 28 slova; većina se vezuje za sljedeće i mijenja oblik: početak, sredina, kraj.")+"</p><div class='ar' style='font-size:34px;text-align:center'>السَّلَامُ عَلَيْكَ يَا أَخِي</div></div>"+
  "<div class='grid'>"+L.map(function(x,i){return "<button class='lt' data-l='"+i+"'><span class='ar'>"+x[0]+"</span><small>"+(LG==='bs'?x[2]:x[1])+"</small></button>";}).join("")+"</div>"+src();};
@@ -150,13 +184,44 @@ function drawPage(c,ctx,ch,showModel){if(PAGE==="carre")return;var W=c.width,H=c
   ctx.globalCompositeOperation="source-over";ctx.fillStyle="#9A6F14";for(var k=0;k<n;k++){var cx=W*0.84+(k%2?du*0.45:0),cy=G.yb-du*(k+0.5),r=du*0.34;ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();ctx.fill();}
   ctx.font=(W*0.028)+"px Inter,system-ui,sans-serif";ctx.textAlign="center";ctx.fillStyle="#7A6A3A";ctx.fillText(T("alif = 5 points","elif = 5 tačaka"),W*0.84,G.yb+W*0.05);ctx.globalCompositeOperation="destination-over";}
  ctx.fillStyle=PAGE==="carre"?"transparent":paperCol();ctx.fillRect(0,0,W,H);ctx.restore();}
+R.pron=function(){M.innerHTML="<button data-m='home'>← "+T("Apprendre","Učenje")+"</button><iframe src='prononcer.html' allow='microphone; autoplay' title='"+T("Prononcer les mots","Izgovor riječi")+"' style='display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;border:0;border-radius:16px;margin-top:8px;background:transparent'></iframe>";};
+R.guide=function(){M.innerHTML="<button data-m='home'>← "+T("Apprendre","Učenje")+"</button><iframe src='ecriture.html' title='"+T("Écriture guidée","Vođeno pisanje")+"' style='display:block;width:100%;height:calc(100dvh - 150px);min-height:520px;border:0;border-radius:16px;margin-top:8px;background:transparent'></iframe>";};
 R.write=function(){var x=L[wi],f=forms(x);
- M.innerHTML="<div class='card'><div class='row'><button data-wm='trace' class='"+(wmode==='trace'?'on':'')+"'>"+T("Calquer","Precrtaj")+"</button><button data-wm='mem' class='"+(wmode==='mem'?'on':'')+"'>"+T("De mémoire","Iz sjećanja")+"</button><button data-so='1' class='"+(stylusOnly?'on':'')+"'>"+T("Stylet seulement","Samo olovka")+"</button><label class='nibl'><span class='sr'>"+T("Page","Stranica")+"</span><select data-pagesel='1' aria-label='"+T("Choisir la page","Izaberi stranicu")+"'>"+PAGES.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===PAGE?" selected":"")+">"+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><label class='nibl'><span class='sr'>"+T("Stylo","Pero")+"</span><select data-nibsel='1' aria-label='"+T("Choisir le stylo","Izaberi pero")+"'>"+PENS.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===nib?" selected":"")+">"+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><label class='nibl'><span class='sr'>"+T("Encre","Mastilo")+"</span><select data-inksel='1' aria-label='"+T("Couleur de l’encre","Boja mastila")+"'>"+INKS.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===INK?" selected":"")+">🎨 "+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><label class='nibl'><span class='sr'>"+T("Feuille","List")+"</span><select data-papersel='1' aria-label='"+T("Couleur de la feuille","Boja lista")+"'>"+PAPERS.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===PAPER?" selected":"")+">📄 "+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><button data-tool='1' class='"+(tool==='eraser'?'on':'')+"'>"+(tool==='pen'?T("✏️ Stylo","✏️ Olovka"):T("🧽 Gomme","🧽 Gumica"))+"</button></div>"+
- "<div class='row'><button data-wl='-1'>←</button><b style='flex:1;text-align:center'>"+(LG==='bs'?x[2]:x[1])+" <span class='ar' style='font-size:26px'>"+x[0]+"</span> <span id='aud2'></span></b><button data-wl='1'>→</button></div>"+
- "<div class='pad' style='background:"+paperCol()+"'><canvas id='g'></canvas><canvas id='d'></canvas></div>"+
- "<div class='row'><button data-undo='1'>"+T("↶ Annuler","↶ Poništi")+"</button><button data-clr='1'>"+T("Effacer","Obriši")+"</button><button class='pri' data-chk='1'>"+T("Vérifier","Provjeri")+"</button><span id='sc' class='score'></span></div>"+
- "<p class='note' id='nt'></p><p class='note'>"+T("Stylet : la gomme physique ou le bouton latéral effacent ; un double tap rapide du stylet bascule stylo/gomme. Le double-tap de l’Apple Pencil lui-même n’est pas transmis par Safari.","Olovka: fizička gumica ili bočna tipka brišu; brzi dvostruki dodir olovkom mijenja olovka/gumica. Dvostruki dodir samog Apple Pencila Safari ne prenosi.")+"</p><div class='forms'>"+f.map(function(s,k){return "<div><span class='ar'>"+s+"</span><small>"+[T("Isolée","Izolirano"),T("Début","Početak"),T("Milieu","Sredina"),T("Fin","Kraj")][k]+"</small></div>";}).join("")+"</div></div>"+src();
- LOCK=false;exDecorate();setupPad();if(!EX)audBtn(wi,"aud2");};
+ M.innerHTML="<div class='card wcard'><div class='wtop'>"+
+ "<div class='row wnav'><button data-wl='1' aria-label='"+T("Lettre suivante","Sljedeće slovo")+"'>←</button><b style='flex:1;text-align:center'>"+(LG==='bs'?x[2]:x[1])+" <span class='ar' style='font-size:26px'>"+x[0]+"</span> <span id='aud2'></span></b><button data-wl='-1' aria-label='"+T("Lettre précédente","Prethodno slovo")+"'>→</button></div>"+
+ "<div class='row wmodes'><button data-wm='trace' class='"+(wmode==='trace'?'on':'')+"'>"+T("Calquer","Precrtaj")+"</button><button data-wm='mem' class='"+(wmode==='mem'?'on':'')+"'>"+T("De mémoire","Iz sjećanja")+"</button><details class='wopt'><summary>⚙ "+T("Options","Opcije")+"</summary><div class='row'><button data-so='1' class='"+(stylusOnly?'on':'')+"'>"+T("Stylet seulement","Samo olovka")+"</button><label class='nibl'><span class='sr'>"+T("Page","Stranica")+"</span><select data-pagesel='1' aria-label='"+T("Choisir la page","Izaberi stranicu")+"'>"+PAGES.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===PAGE?" selected":"")+">"+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><label class='nibl'><span class='sr'>"+T("Stylo","Pero")+"</span><select data-nibsel='1' aria-label='"+T("Choisir le stylo","Izaberi pero")+"'>"+PENS.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===nib?" selected":"")+">"+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><label class='nibl'><span class='sr'>"+T("Encre","Mastilo")+"</span><select data-inksel='1' aria-label='"+T("Couleur de l’encre","Boja mastila")+"'>"+INKS.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===INK?" selected":"")+">🎨 "+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><label class='nibl'><span class='sr'>"+T("Feuille","List")+"</span><select data-papersel='1' aria-label='"+T("Couleur de la feuille","Boja lista")+"'>"+PAPERS.map(function(p){return "<option value='"+p[0]+"'"+(p[0]===PAPER?" selected":"")+">📄 "+(LG==='bs'?p[2]:p[1])+"</option>";}).join("")+"</select></label><p class='note' style='margin:4px 0 0;font-size:.78rem'>"+T("Stylet : la gomme physique ou le bouton latéral effacent ; un double tap rapide du stylet bascule stylo/gomme. Le double-tap de l’Apple Pencil lui-même n’est pas transmis par Safari.","Olovka: fizička gumica ili bočna tipka brišu; brzi dvostruki dodir olovkom mijenja olovka/gumica. Dvostruki dodir samog Apple Pencila Safari ne prenosi.")+"</p></div></details></div></div>"+
+ "<div class='fwin'><div class='fbar'><span class='fdrag' role='button' tabindex='0' aria-label='"+T("Déplacer le bloc","Pomjeri blok")+"'>✥ "+T("Déplacer","Pomjeri")+"</span><button type='button' class='fdock'>⤓ "+T("Remettre","Vrati")+"</button></div><div class='pad' style='background:"+paperCol()+"'><canvas id='g'></canvas><canvas id='d'></canvas></div>"+
+ "<div class='row'><button data-tool='1' class='"+(tool==='eraser'?'on':'')+"'>"+(tool==='pen'?T("✏️ Stylo","✏️ Olovka"):T("🧽 Gomme","🧽 Gumica"))+"</button><button data-undo='1'>"+T("↶ Annuler","↶ Poništi")+"</button><button data-clr='1'>"+T("Effacer","Obriši")+"</button><button class='pri' data-chk='1'>"+T("Vérifier","Provjeri")+"</button><span id='sc' class='score'></span></div>"+
+ "<label class='thk'><span>"+T("Épaisseur du stylo","Debljina olovke")+"</span><input type='range' data-thk='1' min='0.5' max='2.5' step='0.1' value='"+TK+"' aria-label='"+T("Épaisseur du stylo","Debljina olovke")+"'><b id='thkv'>"+Math.round(TK*100)+" %</b></label></div>"+
+ "<p class='note' id='nt'></p><div class='forms'>"+f.map(function(s,k){return "<div><span class='ar'>"+s+"</span><small>"+[T("Isolée","Izolirano"),T("Début","Početak"),T("Milieu","Sredina"),T("Fin","Kraj")][k]+"</small></div>";}).join("")+"</div></div>"+src();
+ LOCK=false;exDecorate();setupPad();padCtl();if(!EX)audBtn(wi,"aud2");};
+/* ---- Bloc d'écriture : taille réglable (poignée) et fenêtre flottante déplaçable ---- */
+var TK=1;try{TK=+localStorage.getItem("sn-ar-thk")||1;}catch(e){}
+document.addEventListener("input",function(e){var t=e.target;if(!t||!t.dataset||!t.dataset.thk)return;TK=+t.value||1;try{localStorage.setItem("sn-ar-thk",String(TK));}catch(_){}var v=document.getElementById("thkv");if(v)v.textContent=Math.round(TK*100)+" %";});
+var PADW=0,PFL=null;try{PADW=+localStorage.getItem("sn-ar-padw")||0;PFL=JSON.parse(localStorage.getItem("sn-ar-float")||"null");}catch(e){}
+function padSave(){try{localStorage.setItem("sn-ar-padw",String(PADW||0));localStorage.setItem("sn-ar-float",PFL?JSON.stringify(PFL):"null");}catch(e){}}
+function padCtl(){var pd=M.querySelector(".wcard .pad");if(!pd)return;var fw=pd.parentNode;
+ pd.insertAdjacentHTML("beforeend","<button type='button' class='pflt' aria-label='"+T("Fenêtre flottante : placer le bloc où je veux","Plutajući prozor: postavi blok gdje želim")+"'>⧉</button><div class='pgrip' role='slider' tabindex='0' aria-label='"+T("Taille du bloc : faire glisser pour étirer, toucher deux fois pour revenir","Veličina bloka: povuci za razvlačenje, dvaput dodirni za vraćanje")+"'><svg viewBox='0 0 22 22' aria-hidden='true'><path d='M20 6 L6 20 M20 12 L12 20 M20 18 L18 20' stroke='#0b6b5d' stroke-width='2.4' stroke-linecap='round'/></svg></div>");
+ function lim(w){return Math.max(200,Math.min(w,window.innerWidth-(PFL?28:12),(PFL?window.innerHeight-170:9999)));}
+ function place(){fw.classList.toggle("float",!!PFL);if(PADW||PFL){var w=lim(PADW||Math.round(Math.min(window.innerWidth,window.innerHeight)*0.62));pd.style.width=w+"px";pd.style.maxWidth="none";pd.style.minWidth="0";}else{pd.style.width="";pd.style.maxWidth="";pd.style.minWidth="";}
+  if(PFL){fw.style.width=(pd.getBoundingClientRect().width+20)+"px";var r=fw.getBoundingClientRect(),x=Math.max(4,Math.min(PFL.x,window.innerWidth-r.width-4)),y=Math.max(4,Math.min(PFL.y,window.innerHeight-r.height-4));fw.style.left=x+"px";fw.style.top=y+"px";}else{fw.style.left="";fw.style.top="";fw.style.width="";}}
+ place();
+ var g=pd.querySelector(".pgrip"),st=null,lt=0;
+ g.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();var now=Date.now();if(now-lt<350){PADW=0;padSave();R.write();return;}lt=now;try{g.setPointerCapture(e.pointerId);}catch(_){}st={x:e.clientX,y:e.clientY,w:pd.getBoundingClientRect().width};});
+ g.addEventListener("pointermove",function(e){if(!st)return;PADW=lim(Math.round(st.w+Math.max(e.clientX-st.x,e.clientY-st.y)));pd.style.width=PADW+"px";pd.style.maxWidth="none";pd.style.minWidth="0";if(PFL){fw.style.width=(PADW+20)+"px";}});
+ function gend(){if(!st)return;var moved=Math.abs(pd.getBoundingClientRect().width-st.w)>3;st=null;if(moved){padSave();R.write();}}
+ g.addEventListener("pointerup",gend);g.addEventListener("pointercancel",gend);
+ g.addEventListener("keydown",function(e){var k=e.key==="ArrowRight"||e.key==="ArrowUp"?20:e.key==="ArrowLeft"||e.key==="ArrowDown"?-20:0;if(!k)return;e.preventDefault();PADW=lim(Math.round(pd.getBoundingClientRect().width)+k);padSave();R.write();var ng=M.querySelector(".pgrip");if(ng)ng.focus();});
+ var mv=fw.querySelector(".fdrag"),ms=null;
+ mv.addEventListener("pointerdown",function(e){if(!PFL)return;e.preventDefault();e.stopPropagation();try{mv.setPointerCapture(e.pointerId);}catch(_){}var r=fw.getBoundingClientRect();ms={x:e.clientX,y:e.clientY,l:r.left,t:r.top};});
+ mv.addEventListener("pointermove",function(e){if(!ms)return;PFL={x:Math.round(ms.l+e.clientX-ms.x),y:Math.round(ms.t+e.clientY-ms.y)};place();});
+ function mend(){if(!ms)return;ms=null;var r=fw.getBoundingClientRect();PFL={x:Math.round(r.left),y:Math.round(r.top)};padSave();}
+ mv.addEventListener("pointerup",mend);mv.addEventListener("pointercancel",mend);
+ mv.addEventListener("keydown",function(e){var d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(!d||!PFL)return;e.preventDefault();var r=fw.getBoundingClientRect();PFL={x:Math.round(r.left+d[0]),y:Math.round(r.top+d[1])};place();padSave();});
+ if(PFL&&window.ResizeObserver){new ResizeObserver(function(){if(!ms&&fw.isConnected){var r=fw.getBoundingClientRect();if(r.bottom>window.innerHeight-4||r.right>window.innerWidth-4){fw.style.left=Math.max(4,Math.min(r.left,window.innerWidth-r.width-4))+"px";fw.style.top=Math.max(4,Math.min(r.top,window.innerHeight-r.height-4))+"px";}}}).observe(fw);}
+ fw.querySelector(".fdock").addEventListener("click",function(){PFL=null;padSave();R.write();});
+ pd.querySelector(".pflt").addEventListener("click",function(e){e.stopPropagation();var m=Math.min(window.innerWidth,window.innerHeight);if(!PADW||PADW>m*0.75){PADW=Math.round(m*0.62);}var w=lim(PADW)+20;PFL={x:Math.round(window.innerWidth-w-10),y:Math.round(window.innerHeight*0.12)};padSave();R.write();});}
+window.addEventListener("resize",function(){var fw=M.querySelector(".wcard .fwin.float");if(PFL&&fw){var r=fw.getBoundingClientRect();fw.style.left=Math.max(4,Math.min(PFL.x,window.innerWidth-r.width-4))+"px";fw.style.top=Math.max(4,Math.min(PFL.y,window.innerHeight-r.height-4))+"px";}});
 var strokes=[];
 function setupPad(){var g=document.getElementById("g"),d=document.getElementById("d"),box=g.parentNode,W=Math.round(box.clientWidth),dpr=Math.min(2,window.devicePixelRatio||1);
  [g,d].forEach(function(c){c.width=W*dpr;c.height=W*dpr;});var gc=g.getContext("2d"),dc=d.getContext("2d");strokes=[];
@@ -166,15 +231,15 @@ function setupPad(){var g=document.getElementById("g"),d=document.getElementById
  var down=false,last=null,cur=null,isPen=false,isEr=false;
  d.addEventListener("contextmenu",function(e){e.preventDefault();});
  function pos(e){var r=d.getBoundingClientRect();return [(e.clientX-r.left)*d.width/r.width,(e.clientY-r.top)*d.height/r.height,e.pointerType==="pen"?(e.pressure||0.5):0.5];}
- function lw(p,pen){return dpr*(pen?2+p*6:5);}
+ function lw(p,pen){return TK*dpr*(pen?2+p*6:5);}
  var NA=Math.PI/3;var PW={plume:[5.5,1,0.5],plume2:[10,4.5,0.3],plume3:[17,8,0.4],pinceau:[15,3,0.9]};// pointe du qalam inclinée à 60° (écriture naskh/thuluth)
- function nw(p,pen,nb){var k=nb==="qalam2"?1.8:1;return dpr*k*(pen?4+p*8:9);}
+ function nw(p,pen,nb){var k=nb==="qalam2"?1.8:1;return TK*dpr*k*(pen?4+p*8:9);}
  function seg(a,b,pen,er,nb,col){col=col||inkCol();dc.globalCompositeOperation=er?"destination-out":"source-over";dc.fillStyle=col;dc.strokeStyle=col;dc.lineCap="round";dc.lineJoin="round";
   if(er){dc.lineWidth=dpr*24;dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();}
   else if(nb==="qalam"||nb==="qalam2"){var h=nw(b[2],pen,nb)/2,ux=Math.cos(NA)*h,uy=-Math.sin(NA)*h;dc.beginPath();dc.moveTo(a[0]+ux,a[1]+uy);dc.lineTo(b[0]+ux,b[1]+uy);dc.lineTo(b[0]-ux,b[1]-uy);dc.lineTo(a[0]-ux,a[1]-uy);dc.closePath();dc.fill();dc.lineWidth=dpr*1.4;dc.stroke();}
-  else if(PW[nb]){var v=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr,P=PW[nb];dc.lineWidth=dpr*(pen?P[1]*0.6+b[2]*P[0]:Math.max(P[1],Math.min(P[0],P[0]-v*P[2])));dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();}
-  else if(nb==="feutre"){dc.lineWidth=dpr*7;dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();}
-  else if(nb==="crayon"){dc.strokeStyle=INK!=="auto"?col:(darkPaper()?"#c9d1cd":"#4A4F4C");dc.lineWidth=dpr*3;dc.globalAlpha=0.9;dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();var j=((Math.round(a[0]*7+b[1]*13)%5)-2)*0.35*dpr;dc.globalAlpha=0.35;dc.lineWidth=dpr*1.2;dc.beginPath();dc.moveTo(a[0]+j,a[1]-j);dc.lineTo(b[0]+j,b[1]-j);dc.stroke();dc.globalAlpha=1;}
+  else if(PW[nb]){var v=Math.hypot(b[0]-a[0],b[1]-a[1])/dpr,P=PW[nb];dc.lineWidth=TK*dpr*(pen?P[1]*0.6+b[2]*P[0]:Math.max(P[1],Math.min(P[0],P[0]-v*P[2])));dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();}
+  else if(nb==="feutre"){dc.lineWidth=TK*dpr*7;dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();}
+  else if(nb==="crayon"){dc.strokeStyle=INK!=="auto"?col:(darkPaper()?"#c9d1cd":"#4A4F4C");dc.lineWidth=TK*dpr*3;dc.globalAlpha=0.9;dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();var j=((Math.round(a[0]*7+b[1]*13)%5)-2)*0.35*dpr;dc.globalAlpha=0.35;dc.lineWidth=dpr*1.2;dc.beginPath();dc.moveTo(a[0]+j,a[1]-j);dc.lineTo(b[0]+j,b[1]-j);dc.stroke();dc.globalAlpha=1;}
   else{dc.lineWidth=lw(b[2],pen);dc.beginPath();dc.moveTo(a[0],a[1]);dc.lineTo(b[0],b[1]);dc.stroke();}
   dc.globalCompositeOperation="source-over";}
  function dot(s){var col=s.col||inkCol();dc.globalCompositeOperation=s.er?"destination-out":"source-over";dc.fillStyle=col;dc.strokeStyle=col;dc.lineCap="round";
@@ -184,13 +249,14 @@ function setupPad(){var g=document.getElementById("g"),d=document.getElementById
   dc.globalCompositeOperation="source-over";}
  function redraw(){dc.clearRect(0,0,d.width,d.height);strokes.forEach(function(s){if(s.length===1)dot(s);for(var i=1;i<s.length;i++)seg(s[i-1],s[i],s.pen,s.er,s.nib,s.col);});}
  function setTool(x){tool=x;var b=M.querySelector("[data-tool]");if(b){b.textContent=tool==="pen"?T("✏️ Stylo","✏️ Olovka"):T("🧽 Gomme","🧽 Gumica");b.classList.toggle("on",tool==="eraser");}}
+ var NP={},MULTI=false,PID=null;/* plusieurs doigts : on ne trace rien (évite le trait entre deux doigts) */
  d.addEventListener("pointerdown",function(e){if(LOCK){e.preventDefault();return;}
   if(e.pointerType==="pen"&&!penSeen){penSeen=true;if(!stylusTouched){stylusOnly=true;var b=M.querySelector("[data-so]");if(b)b.classList.add("on");var n=document.getElementById("nt");if(n)n.textContent=T("Stylet détecté : le doigt et la paume sont ignorés (bouton « Stylet seulement » pour changer).","Olovka prepoznata: prst i dlan se ignoriraju (gumb »Samo olovka« za promjenu).");}}
   if(stylusOnly&&e.pointerType!=="pen")return;
-  down=true;isPen=e.pointerType==="pen";isEr=tool==="eraser"||(isPen&&((e.buttons&32)||e.button===5||(e.buttons&2)));try{d.setPointerCapture(e.pointerId);}catch(_){}last=pos(e);cur=[last];cur.pen=isPen;cur.er=isEr;cur.nib=nib;cur.col=inkCol();cur.t0=Date.now();strokes.push(cur);dot(cur);e.preventDefault();});
- d.addEventListener("pointermove",function(e){if(!down)return;var evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];if(!evs.length)evs=[e];
+  NP[e.pointerId]=1;if(Object.keys(NP).length>1){if(down&&cur&&!cur.pen){strokes.pop();redraw();}down=false;MULTI=true;e.preventDefault();return;}if(MULTI){e.preventDefault();return;}PID=e.pointerId; down=true;isPen=e.pointerType==="pen";isEr=tool==="eraser"||(isPen&&((e.buttons&32)||e.button===5||(e.buttons&2)));try{d.setPointerCapture(e.pointerId);}catch(_){}last=pos(e);cur=[last];cur.pen=isPen;cur.er=isEr;cur.nib=nib;cur.col=inkCol();cur.t0=Date.now();strokes.push(cur);dot(cur);e.preventDefault();});
+ d.addEventListener("pointermove",function(e){if(!down||e.pointerId!==PID)return;var evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];if(!evs.length)evs=[e];
   evs.forEach(function(ev){var p=pos(ev);seg(last,p,isPen,isEr,nib);cur.push(p);last=p;});e.preventDefault();});
- function up(){if(down&&cur&&isPen&&cur.length<=3){var now=Date.now(),x=cur[0][0],y=cur[0][1];
+ function up(e){if(e&&e.pointerId!==undefined){delete NP[e.pointerId];}if(MULTI){if(!Object.keys(NP).length){MULTI=false;}down=false;return;}if(e&&e.pointerId!==PID&&down)return;if(down&&cur&&isPen&&cur.length<=3){var now=Date.now(),x=cur[0][0],y=cur[0][1];
    if(lastTap&&now-lastTap.t<400&&Math.hypot(x-lastTap.x,y-lastTap.y)<dpr*14){strokes.pop();strokes.pop();redraw();setTool(tool==="pen"?"eraser":"pen");lastTap=null;down=false;return;}
    lastTap={t:now,x:x,y:y};}else lastTap=null;down=false;}d.addEventListener("pointerup",up);d.addEventListener("pointercancel",up);
  window.__clr=function(){dc.clearRect(0,0,d.width,d.height);strokes=[];document.getElementById("sc").textContent="";};
@@ -248,7 +314,7 @@ function scoreAr(ga,ua,S,lng,mem){
   var sm=c.filter(function(o){return o!==big&&o.a<big.a*0.35;}),up=0,dn=0;sm.forEach(function(o){if(o.cy<big.cy)up++;else dn++;});return {n:c.length,up:up,dn:dn};}
  var dg=dots(G),du=dots(U),dotsOK=lng?Math.abs(dg.n-du.n)<=Math.max(2,Math.round(dg.n*0.25)):(dg.up===du.up&&dg.dn===du.dn&&Math.abs(dg.n-du.n)<=0);
  function bb(m){var x0=S,y0=S,x1=-1,y1=-1;for(var i=0;i<S*S;i++)if(m[i]){var x=i%S,y=(i-x)/S;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return {w:Math.max(1,x1-x0+1),h:Math.max(1,y1-y0+1)};}
- var bg=bb(Gs),bu=bb(Us),rw=bu.w/bg.w,rh=bu.h/bg.h,SC=Math.min(rw,1/rw,bg.h>S*0.15?Math.min(rh,1/rh):1);
+ var bg=bb(Gs),bu=bb(Us),rw=bu.w/bg.w,rh=bu.h/bg.h,SC=Math.min(bg.w>S*0.15?Math.min(rw,1/rw):1,bg.h>S*0.15?Math.min(rh,1/rh):1);
  var sc=100*Math.pow(F,0.85)*(0.7+0.3*ST);if(!mem&&SC<0.92)sc*=Math.max(0.4,1-(0.92-SC)*1.6);
  if(len<0.45)sc*=0.6+0.4*len/0.45;
  if(len>2.2)sc*=Math.max(0.6,1-(len-2.2)*0.25);
@@ -277,7 +343,7 @@ var PHR=[
  ["وَخُلْفُهُ لِخَلْقِهِ بِلَا مِثَالْ|وَوَحْدَةُ الذَّاتِ وَوَصْفٍ وَالْفِعَالْ","Wa khulfuhu li-khalqihi bilâ mithâl, wa wahdatu dh-dhâti wa wasfin wa l-fiʿâl","La non-ressemblance aux créatures, l’unicité de Son Être, de Ses attributs et de Ses actes","Nesličnost stvorenjima, jednoća Njegovog Bića, svojstava i djela","Croyance · 5. Les 13 attributs, vers 2","Vjerovanje · 5. Trinaest svojstava, stih 2",0],
  ["وَقُدْرَةٌ إِرَادَةٌ عِلْمٌ حَيَاةْ|سَمْعٌ كَلَامٌ بَصَرٌ ذِي وَاجِبَاتْ","Wa qudratun irâdatun ʿilmun hayâh, samʿun kalâmun basarun dhî wâjibât","La toute-puissance, la volonté, la science, la vie, l’ouïe, la parole, la vue : ce sont des attributs obligatoires","Moć, volja, znanje, život, sluh, govor, vid: to su obavezna svojstva","Croyance · 5. Les 13 attributs, vers 3","Vjerovanje · 5. Trinaest svojstava, stih 3",0],
  ["لَا يُقَالُ كَيْفَ لِمَنْ كَيَّفَ الْكَيْفَ|لَا يُقَالُ أَيْنَ لِمَنْ أَيَّنَ الْأَيْنَ","Lâ yuqâlu kayfa li-man kayyafa l-kayf, lâ yuqâlu ayna li-man ayyana l-ayn","On ne dit pas « comment » pour Celui qui a créé le comment ; on ne dit pas « où » pour Celui qui a créé le où (ʿAlî ibn Abî Tâlib)","Ne kaže se »kako« za Onoga ko je stvorio kako; ne kaže se »gdje« za Onoga ko je stvorio gdje (Alija ibn Ebi Talib)","Croyance · 3. Allah n’est pas un corps","Vjerovanje · 3. Allah nije tijelo",0],
- ["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ|وَحْدَهُ لَا شَرِيكَ لَهُ|وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ|اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ|وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ","Ash-hadu an lâ ilâha illa llâhu wahdahu lâ sharîka lah, wa ash-hadu anna Muhammadan ʿabduhu wa rasûluh, allâhumma jʿalnî mina t-tawwâbîna wa jʿalnî mina l-mutatahhirîn","Je témoigne qu’il n’est de Dieu qu’Allah, l’Unique, sans associé, et je témoigne que Muhammad ﷺ est Son serviteur et Son Messager. Ô Allah, fais que je sois parmi ceux qui se repentent et parmi ceux qui se purifient","Svjedočim da nema boga osim Allaha, Jedinog, Koji nema druga, i svjedočim da je Muhammed, s.a.v.s., Njegov rob i Poslanik. Allahu, učini me od onih koji se kaju i od onih koji se čiste","Purification · 1. Le wudû’ (fin des ablutions)","Čistoća · 1. Abdest (na kraju abdesta)",0]];
+ ["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ|وَحْدَهُ لَا شَرِيكَ لَهُ|وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ|اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ|وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ","Ash-hadu an lâ ilâha illa llâhu wahdahu lâ sharîka lah, wa ash-hadu anna Muhammadan ʿabduhu wa rasûluh, allâhumma jʿalnî mina t-tawwâbîna wa jʿalnî mina l-mutatahhirîn","Je témoigne qu’il n’est de dieu qu’Allah, l’Unique, sans associé, et je témoigne que Muhammad ﷺ est Son serviteur et Son Messager. Ô Allah, fais que je sois parmi ceux qui se repentent et parmi ceux qui se purifient","Svjedočim da nema boga osim Allaha, Jedinog, Koji nema druga, i svjedočim da je Muhammed, s.a.v.s., Njegov rob i Poslanik. Allahu, učini me od onih koji se kaju i od onih koji se čiste","Purification · 1. Le wudû’ (fin des ablutions)","Čistoća · 1. Abdest (na kraju abdesta)",0]];
 var TRF=["a","b","t","th","dj","ḥ","kh","d","dh","r","z","s","ch","ṣ","ḍ","ṭ","ẓ","ʿ","gh","f","q","k","l","m","n","h","w","y"],TRB=["a","b","t","s̱","dž","ḥ","h","d","ẕ","r","z","s","š","ṣ","ḍ","ṭ","ẓ","ʿ","g","f","k","k","l","m","n","h","v","j"];
 function phL(x){return {f:x[1]+" · « "+x[4]+" »",b:x[2]+" · »"+x[5]+"«"};}
 function nmL(i){return LG==='bs'?L[i][2]:L[i][1];}
