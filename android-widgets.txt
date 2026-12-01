@@ -1,4 +1,4 @@
-# Sanadiya · widgets Android v3 (compacts adaptatifs + aperçus + geste retour). Lu par .github/workflows/apk.yml version 6. Ne pas modifier à la main.
+# Sanadiya · widgets Android v4 (compacts adaptatifs + aperçus + geste retour + voix arabe SnVoice). Lu par .github/workflows/apk.yml version 6. Ne pas modifier à la main.
 === java/com/sanadiya/app/SnWidget.java ===
 package com.sanadiya.app;
 
@@ -436,6 +436,127 @@ public class SnWH extends SnWidget {
         show(v, R.id.w_sub, day.isEmpty() ? lab(s, "norem", "Aucun rappel activé") : "");
     }
 }
+=== java/com/sanadiya/app/SnVoice.java ===
+package com.sanadiya.app;
+
+import android.Manifest;
+import android.content.Intent;
+import android.os.Bundle;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.speech.tts.TextToSpeech;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.util.ArrayList;
+import java.util.Locale;
+
+// Prononciation (page Arabe) : reconnaissance vocale arabe + lecture des mots
+@CapacitorPlugin(name = "SnVoice", permissions = { @Permission(strings = { Manifest.permission.RECORD_AUDIO }, alias = "mic") })
+public class SnVoice extends Plugin {
+    private SpeechRecognizer sr;
+    private TextToSpeech tts;
+    private boolean ttsOk = false;
+
+    @Override
+    public void load() {
+        try { tts = new TextToSpeech(getContext(), s -> ttsOk = (s == TextToSpeech.SUCCESS)); } catch (Exception e) { tts = null; }
+    }
+
+    @PluginMethod
+    public void available(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean stt = false;
+        try { stt = SpeechRecognizer.isRecognitionAvailable(getContext()); } catch (Exception e) { }
+        r.put("stt", stt);
+        r.put("tts", ttsOk);
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void listen(PluginCall call) {
+        if (getPermissionState("mic") != PermissionState.GRANTED) { requestPermissionForAlias("mic", call, "micCb"); return; }
+        doListen(call);
+    }
+
+    @PermissionCallback
+    private void micCb(PluginCall call) {
+        if (getPermissionState("mic") == PermissionState.GRANTED) doListen(call);
+        else call.reject("permission");
+    }
+
+    private void doListen(final PluginCall call) {
+        final String lang = call.getString("lang", "ar-SA");
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (sr != null) sr.destroy();
+                sr = SpeechRecognizer.createSpeechRecognizer(getContext());
+                final boolean[] done = { false };
+                sr.setRecognitionListener(new RecognitionListener() {
+                    public void onReadyForSpeech(Bundle b) { }
+                    public void onBeginningOfSpeech() { }
+                    public void onRmsChanged(float v) { }
+                    public void onBufferReceived(byte[] b) { }
+                    public void onEndOfSpeech() { }
+                    public void onPartialResults(Bundle b) { }
+                    public void onEvent(int t, Bundle b) { }
+                    public void onResults(Bundle b) {
+                        if (done[0]) return; done[0] = true;
+                        ArrayList<String> m = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                        JSArray a = new JSArray();
+                        if (m != null) for (String s : m) a.put(s);
+                        JSObject r = new JSObject(); r.put("matches", a); call.resolve(r);
+                    }
+                    public void onError(int e) {
+                        if (done[0]) return; done[0] = true;
+                        if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_CLIENT) {
+                            JSObject r = new JSObject(); r.put("matches", new JSArray()); call.resolve(r);
+                        } else if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) call.reject("permission");
+                        else call.reject("err" + e);
+                    }
+                });
+                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+                i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+                i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+                sr.startListening(i);
+            } catch (Exception ex) { call.reject("err"); }
+        });
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        getActivity().runOnUiThread(() -> { try { if (sr != null) sr.stopListening(); } catch (Exception e) { } });
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void speak(PluginCall call) {
+        String text = call.getString("text", "");
+        Float rate = call.getFloat("rate", 1f);
+        if (tts == null || !ttsOk) { call.reject("tts"); return; }
+        int l = tts.setLanguage(new Locale("ar"));
+        if (l < 0) { call.reject("lang"); return; }
+        tts.setSpeechRate(rate == null ? 1f : rate);
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sn");
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        try { if (sr != null) sr.destroy(); } catch (Exception e) { }
+        try { if (tts != null) tts.shutdown(); } catch (Exception e) { }
+    }
+}
 === java/com/sanadiya/app/MainActivity.java ===
 package com.sanadiya.app;
 
@@ -455,6 +576,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SnVoice.class);
         super.onCreate(savedInstanceState);
         pleinEcran();
         takeRoute(getIntent());
@@ -3472,3 +3594,8 @@ v9QDQh+QXrDVVP4PAAD//2tEYaEAAAAGSURBVAMAuXME3oWohqAAAAAASUVORK5CYII=
         <receiver android:name=".SnWH" android:label="@string/sn_wn_h" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/sn_w_h"/></receiver>
 === MANIFEST_PERM ===
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
