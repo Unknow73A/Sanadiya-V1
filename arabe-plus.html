@@ -1,0 +1,534 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Progresser en arabe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<style>
+:root{--bg:#fbf7ee;--fg:#1d2b27;--mut:#5d6b66;--card:#fff;--line:#e3dccb;--ac:#0f6b57;--ac2:#c9a24b;--ok:#1f8a54;--no:#b3402f;--ink:#12302a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1b18;--fg:#e8efe9;--mut:#9fb2aa;--card:#15251f;--line:#27413a;--ac:#4ec3a2;--ac2:#d9b45e;--ok:#4ed08a;--no:#ef7c68;--ink:#e8efe9;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1b18;--fg:#e8efe9;--mut:#9fb2aa;--card:#15251f;--line:#27413a;--ac:#4ec3a2;--ac2:#d9b45e;--ok:#4ed08a;--no:#ef7c68;--ink:#e8efe9;color-scheme:dark}
+:root{--g1:color-mix(in srgb,var(--ac) 8%,var(--card));--g2:color-mix(in srgb,var(--ac2) 14%,var(--card));--g3:color-mix(in srgb,var(--no) 8%,var(--card));--g4:color-mix(in srgb,#3E6FA8 10%,var(--card))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:0 max(14px,env(safe-area-inset-right)) 40px max(14px,env(safe-area-inset-left))}
+.ar{font-family:"Amiri","Scheherazade New","Noto Naskh Arabic","Traditional Arabic",serif;direction:rtl;line-height:1.8;unicode-bidi:isolate}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 12px;border-radius:12px;cursor:pointer;min-height:42px}
+button.pri{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0;flex:1;min-width:0}
+h2.g{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);margin:16px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile{text-align:start;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:5.2rem;display:flex;flex-direction:column;gap:2px;justify-content:space-between;background:var(--g1);width:100%}
+.tile.k2{background:var(--g2)}.tile.k3{background:var(--g3)}.tile.k4{background:var(--g4)}
+.tile .emo{font-size:1.6rem;line-height:1.1}.tile b{font-size:.92rem;line-height:1.2}.tile small{color:var(--mut);font-size:.75rem;line-height:1.25}
+.note{color:var(--mut);font-size:14px}
+.src{color:var(--mut);font-size:12px;margin-top:18px}
+.day{background:var(--g2);border:1px solid var(--line);border-radius:18px;padding:14px}
+.day .n{font-size:.8rem;font-weight:800;letter-spacing:.08em;color:var(--ac2);text-transform:uppercase}
+.day h3{margin:2px 0 8px;font-size:1.15rem}
+.steps{list-style:none;margin:0 0 10px;padding:0}
+.steps li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border:0}
+.steps i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--ac);font-style:normal;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:800;color:var(--ac)}
+.steps li.ok i{background:var(--ac);color:var(--bg)}
+.steps small{display:block;color:var(--mut);font-size:.8rem}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar>span{display:block;height:100%;background:var(--ac)}
+.cal{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
+.cal span{aspect-ratio:1;border-radius:7px;border:1px solid var(--line);font-size:.68rem;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.cal span.ok{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:700}.cal span.cur{border:2px solid var(--ac2);color:var(--fg);font-weight:800}
+.q{text-align:center}
+.q .big{font-size:3.4rem;line-height:1.5}.q .mid{font-size:2.2rem;line-height:1.7}
+.q .hint{color:var(--mut);font-size:.9rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opts button{padding:12px 8px;min-height:52px}
+.opts button.ar{font-size:1.6rem;padding:4px 8px}
+.opts .good{background:var(--ok);border-color:var(--ok);color:#fff}.opts .bad{background:var(--no);border-color:var(--no);color:#fff}
+.idk{display:block;width:100%;margin-top:8px;border-style:dashed;color:var(--mut)}
+.fb{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:.95rem;text-align:start}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card))}.fb.no{background:color-mix(in srgb,var(--no) 12%,var(--card))}.fb.idk2{background:var(--g4)}
+.prog{display:flex;justify-content:space-between;color:var(--mut);font-size:.85rem;margin-bottom:6px}
+.snd{padding:6px 12px;min-height:36px;font-size:.9rem}
+.flip{min-height:13rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;width:100%;border-radius:18px;background:var(--card);border:1px solid var(--line);padding:16px}
+.flip .ar{font-size:3rem}
+.flip .tr{font-weight:700;font-size:1.1rem}.flip .mn{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row.sp{justify-content:space-between}
+.slots{min-height:4.4rem;border:2px dashed var(--line);border-radius:14px;display:flex;justify-content:center;align-items:center;gap:4px;padding:6px;flex-wrap:wrap}
+.slots .ar{font-size:2.6rem}
+.ltrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;direction:rtl}
+.ltrs button{font-size:1.9rem;padding:2px;min-height:54px}
+.ltrs button.used{opacity:.3}
+.wbw{display:flex;flex-wrap:wrap;flex-direction:row-reverse;gap:6px;justify-content:center;margin:8px 0}
+.wbw button{display:flex;flex-direction:column;align-items:center;padding:6px 8px;min-width:4.4rem;background:var(--card)}
+.wbw button .ar{font-size:1.65rem;line-height:1.6}
+.wbw button small{font-size:.72rem;color:var(--mut);direction:ltr}
+.wbw button.on{border-color:var(--ac);background:var(--g1)}
+.wsel{background:var(--g1);border-radius:12px;padding:10px 12px;margin:6px 0;text-align:center}
+.wsel .ar{font-size:2rem}
+.tz{background:var(--g2);border-left:3px solid var(--ac2);border-radius:0 10px 10px 0;padding:8px 10px;font-size:.88rem;margin:8px 0}
+.ex{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border:0}.ex .ar{font-size:1.6rem;white-space:nowrap;flex:none}.ex>span:first-child{flex:1;min-width:0}
+.ex span:last-child{text-align:end}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:.75rem;color:var(--mut)}
+.ref{color:var(--mut);font-size:.8rem}
+.verse{font-size:1.9rem;text-align:center;line-height:2}
+.memg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.memc{aspect-ratio:1/1.05;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;background:var(--g4);border:2px solid var(--line);padding:4px}.memc.up{background:var(--card);border-color:var(--ac2)}.memc.ok{background:var(--g1);border-color:var(--ok)}
+html.kid body{font-size:18px}html.kid .q .big{font-size:4.6rem}html.kid .opts button{min-height:64px;font-size:1.15rem}html.kid .opts button.ar{font-size:2.1rem}html.kid .tile{min-height:7rem;align-items:center;text-align:center;justify-content:center}html.kid .tile b{font-size:1.05rem}html.kid .tile .emo{line-height:1.7}html.kid .ltrs button{font-size:2.3rem;min-height:64px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style></head><body>
+<div class="top"><button id="back" aria-label="Retour">←</button><h1 id="ttl">Progresser en arabe</h1><span id="voice" class="chip"></span></div>
+<main id="M"></main>
+<script>
+(function(){
+"use strict";
+var LG=(function(){try{var q=location.search.match(/[?&]lang=(fr|bs)/);if(q)return q[1];return localStorage.getItem("qf-lang")==="bs"?"bs":"fr";}catch(e){return "fr";}})();
+function T(f,b){return LG==="bs"&&b?b:f;}
+var M=document.getElementById("M"),TTL=document.getElementById("ttl");
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function ls(k,v){try{if(v===undefined){var x=localStorage.getItem(k);return x?JSON.parse(x):null;}localStorage.setItem(k,JSON.stringify(v));}catch(e){}return null;}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a,n){return shuf(a).slice(0,n);}
+function strip(s){return String(s).replace(/[ً-ْٰـ]/g,"");}
+
+/* ---------- Voix (synthèse du téléphone) : seulement pour les mots, jamais pour le Coran ni les formules ---------- */
+var VOICE=null;
+function findVoice(){try{var v=speechSynthesis.getVoices().filter(function(x){return /^ar/i.test(x.lang);});VOICE=v[0]||null;}catch(e){VOICE=null;}var c=document.getElementById("voice");if(c){c.textContent=VOICE?T("🔊 voix arabe","🔊 arapski glas"):T("voix arabe absente","nema arapskog glasa");}}
+try{findVoice();speechSynthesis.onvoiceschanged=findVoice;}catch(e){}
+function say(t){try{if(!("speechSynthesis" in window))return false;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";if(VOICE)u.voice=VOICE;u.rate=.8;speechSynthesis.speak(u);return true;}catch(e){return false;}}
+function sndBtn(t){return "<button type='button' class='snd' data-say='"+esc(t)+"'>🔊 "+T("Écouter","Slušaj")+"</button>";}
+
+/* ---------- Lettres ---------- */
+var LET=[["ب","b"],["ت","t"],["ث","th"],["ج","j"],["ح","ḥ"],["خ","kh"],["د","d"],["ذ","dh"],["ر","r"],["ز","z"],["س","s"],["ش","sh"],["ص","ṣ"],["ض","ḍ"],["ط","ṭ"],["ظ","ẓ"],["ع","'"],["غ","gh"],["ف","f"],["ق","q"],["ك","k"],["ل","l"],["م","m"],["ن","n"],["ه","h"],["و","w"],["ي","y"]];
+var HAR=[["َ","a"],["ِ","i"],["ُ","u"]];
+var LONG=[["َا","â"],["ِي","î"],["ُو","û"]];
+
+/* ---------- Vocabulaire : [arabe, phonétique, français, bosnien] ---------- */
+var VOC=[
+ {id:"quot",e:"💬",t:["Mots de tous les jours","Svakodnevne riječi"],w:[["سَلَام","salâm","paix","mir"],["شُكْرًا","shukran","merci","hvala"],["نَعَم","na'am","oui","da"],["لَا","lâ","non","ne"],["صَبَاح","ṣabâḥ","matin","jutro"],["مَسَاء","masâ'","soir","veče"],["يَوْم","yawm","jour","dan"],["لَيْل","layl","nuit","noć"],["طَعَام","ṭa'âm","nourriture","hrana"],["خُبْز","khubz","pain","hljeb"]]},
+ {id:"pri",e:"🕌",t:["La prière","Namaz"],w:[["صَلَاة","ṣalât","prière","namaz"],["وُضُوء","wuḍû'","ablutions","abdest"],["مَسْجِد","masjid","mosquée","džamija"],["أَذَان","adhân","appel à la prière","ezan"],["إِمَام","imâm","imam","imam"],["قِبْلَة","qibla","direction de la prière","kibla"],["رَكْعَة","rak'a","unité de prière","rekat"],["رُكُوع","rukû'","inclinaison","ruku"],["سُجُود","sujûd","prosternation","sedžda"],["دُعَاء","du'â'","invocation","dova"],["سَجَّادَة","sajjâda","tapis de prière","serdžada"],["جُمُعَة","jumu'a","vendredi","petak (džuma)"]]},
+ {id:"wud",e:"💧",t:["Les ablutions","Abdest"],w:[["مَاء","mâ'","eau","voda"],["نِيَّة","niyya","intention","nijet"],["يَد","yad","main","ruka"],["فَم","fam","bouche","usta"],["أَنْف","anf","nez","nos"],["رَأْس","ra's","tête","glava"],["أُذُن","udhun","oreille","uho"],["ذِرَاع","dhirâ'","avant-bras","podlaktica"],["رِجْل","rijl","pied","noga"],["وَجْه","wajh","visage (de l'homme)","lice"]]},
+ {id:"bay",e:"🏠",t:["La maison","Kuća"],w:[["بَيْت","bayt","maison","kuća"],["بَاب","bâb","porte","vrata"],["نَافِذَة","nâfidha","fenêtre","prozor"],["غُرْفَة","ghurfa","chambre","soba"],["مَطْبَخ","maṭbakh","cuisine","kuhinja"],["كُرْسِيّ","kursiyy","chaise","stolica"],["طَاوِلَة","ṭâwila","table","sto"],["سَرِير","sarîr","lit","krevet"],["كِتَاب","kitâb","livre","knjiga"],["قَلَم","qalam","stylo","olovka"]]},
+ {id:"fam",e:"👪",t:["La famille","Porodica"],w:[["أَب","ab","père","otac"],["أُمّ","umm","mère","majka"],["أَخ","akh","frère","brat"],["أُخْت","ukht","sœur","sestra"],["اِبْن","ibn","fils","sin"],["بِنْت","bint","fille","kćerka"],["جَدّ","jadd","grand-père","djed"],["جَدَّة","jadda","grand-mère","nana"],["عَمّ","'amm","oncle (côté du père)","amidža"],["خَال","khâl","oncle (côté de la mère)","daidža"]]},
+ {id:"num",e:"🔢",t:["Les nombres","Brojevi"],w:[["وَاحِد","wâḥid","un (1)","jedan (1)"],["اِثْنَان","ithnân","deux (2)","dva (2)"],["ثَلَاثَة","thalâtha","trois (3)","tri (3)"],["أَرْبَعَة","arba'a","quatre (4)","četiri (4)"],["خَمْسَة","khamsa","cinq (5)","pet (5)"],["سِتَّة","sitta","six (6)","šest (6)"],["سَبْعَة","sab'a","sept (7)","sedam (7)"],["ثَمَانِيَة","thamâniya","huit (8)","osam (8)"],["تِسْعَة","tis'a","neuf (9)","devet (9)"],["عَشَرَة","'ashara","dix (10)","deset (10)"]]}
+];
+var ALLW=[];VOC.forEach(function(th){th.w.forEach(function(w,i){ALLW.push({k:th.id+i,ar:w[0],tr:w[1],fr:w[2],bs:w[3],th:th.id});});});
+function mean(w){return LG==="bs"?w.bs:w.fr;}
+
+/* ---------- Lettres qui se ressemblent ---------- */
+var SIM=[
+ {g:["ب","ت","ث","ن","ي"],d:{"ب":"1 point dessous","ت":"2 points dessus","ث":"3 points dessus","ن":"1 point dessus, forme plus ronde","ي":"2 points dessous"},n:{"ب":"bâ'","ت":"tâ'","ث":"thâ'","ن":"noûn","ي":"yâ'"},s:{"ب":"b","ت":"t","ث":"th","ن":"n","ي":"y"}},
+ {g:["ج","ح","خ"],d:{"ج":"1 point dessous, dans le creux","ح":"aucun point","خ":"1 point dessus"},n:{"ج":"jîm","ح":"ḥâ'","خ":"khâ'"},s:{"ج":"j","ح":"ḥ","خ":"kh"}},
+ {g:["د","ذ"],d:{"د":"aucun point","ذ":"1 point dessus"},n:{"د":"dâl","ذ":"dhâl"},s:{"د":"d","ذ":"dh"}},
+ {g:["ر","ز"],d:{"ر":"aucun point","ز":"1 point dessus"},n:{"ر":"râ'","ز":"zây"},s:{"ر":"r","ز":"z"}},
+ {g:["س","ش"],d:{"س":"3 petites dents, aucun point","ش":"3 points dessus"},n:{"س":"sîn","ش":"shîn"},s:{"س":"s","ش":"sh"}},
+ {g:["ص","ض"],d:{"ص":"aucun point","ض":"1 point dessus"},n:{"ص":"ṣâd","ض":"ḍâd"},s:{"ص":"ṣ","ض":"ḍ"}},
+ {g:["ط","ظ"],d:{"ط":"aucun point","ظ":"1 point dessus"},n:{"ط":"ṭâ'","ظ":"ẓâ'"},s:{"ط":"ṭ","ظ":"ẓ"}},
+ {g:["ع","غ"],d:{"ع":"aucun point","غ":"1 point dessus"},n:{"ع":"'ayn","غ":"ghayn"},s:{"ع":"'","غ":"gh"}},
+ {g:["ف","ق"],d:{"ف":"1 point dessus, petite boucle","ق":"2 points dessus, boucle plus profonde"},n:{"ف":"fâ'","ق":"qâf"},s:{"ف":"f","ق":"q"}}
+];
+var ZJ="ـ";
+function joinsNext(c){return "اأإآدذرزوة".indexOf(c)<0;}
+function qSim(i,n){var G=SIM[i],out=[];for(var k=0;k<(n||6);k++){var c=G.g[k%G.g.length],ini=k>=G.g.length&&joinsNext(c);var shown=ini?c+ZJ:c;
+ if(k%2===0){var opts=shuf(G.g.map(function(x){return G.n[x]+" « "+G.s[x]+" »";}));var good=G.n[c]+" « "+G.s[c]+" »";
+  out.push({k:"sim:"+i+":"+c,show:"<div class='ar big'>"+shown+"</div>",hint:ini?T("Lettre en début de mot. Laquelle est-ce ?","Slovo na početku riječi. Koje je?"):T("Quelle est cette lettre ?","Koje je ovo slovo?"),opts:opts.slice(0,4),ans:opts.slice(0,4).indexOf(good),fb:"<span class='ar' style='font-size:1.6rem'>"+c+"</span> = "+esc(good)+" · "+esc(G.d[c])});}
+ else{var o2=shuf(G.g.slice()).slice(0,4);if(o2.indexOf(c)<0)o2[0]=c;o2=shuf(o2);
+  out.push({k:"sim:"+i+":"+c,show:"<div style='font-size:1.5rem;font-weight:700'>"+esc(G.n[c])+" « "+esc(G.s[c])+" »</div>",hint:T("Touchez la bonne lettre","Dodirni pravo slovo"),opts:o2,arOpts:true,ans:o2.indexOf(c),fb:"<span class='ar' style='font-size:1.6rem'>"+c+"</span> : "+esc(G.d[c])});}
+ if(out[out.length-1].ans<0){out.pop();}}
+ return shuf(out);}
+function simHome(){TTL.textContent=T("Lettres jumelles","Slična slova");
+ M.innerHTML="<p class='note'>"+T("Ces lettres ont la même forme : seuls les points (ou un petit détail) changent. C'est le piège n°1 des débutants.","Ova slova imaju isti oblik: mijenjaju se samo tačke. To je zamka broj 1 za početnike.")+"</p><div class='tiles'>"+SIM.map(function(G,i){return "<button type='button' class='tile k"+(i%4+1)+"' data-sim='"+i+"'><span class='ar' style='font-size:1.9rem;color:var(--ac2)'>"+G.g.join(" ")+"</span><b>"+G.g.map(function(c){return G.n[c];}).join(", ")+"</b></button>";}).join("")+"</div>";}
+var SDONE=null;
+function simLesson(i,done){var G=SIM[i];SDONE=done||null;TTL.textContent=T("Lettres jumelles","Slična slova");
+ M.innerHTML="<div class='card'>"+G.g.map(function(c){return "<div class='ex'><span><b>"+esc(G.n[c])+"</b> « "+esc(G.s[c])+" » · "+esc(G.d[c])+"</span><span class='ar' style='font-size:2.2rem'>"+c+(joinsNext(c)?" &nbsp;"+c+ZJ:"")+"</span></div>";}).join("")+"</div>"+
+ "<p class='note'>"+T("À droite : la lettre seule, puis sa forme en début de mot.","Desno: slovo samo, pa njegov oblik na početku riječi.")+"</p><button type='button' class='pri' data-simq='"+i+"' style='width:100%'>"+T("S'entraîner","Vježbaj")+"</button>";}
+
+/* ---------- Petites phrases ---------- */
+var PHR=[["هٰذَا بَيْتٌ","hâdhâ baytun","Ceci est une maison","Ovo je kuća"],["هٰذَا كِتَابٌ","hâdhâ kitâbun","Ceci est un livre","Ovo je knjiga"],["أَنَا مُسْلِمٌ","anâ muslimun","Je suis musulman","Ja sam musliman"],["اَلْمَسْجِدُ كَبِيرٌ","al-masjidu kabîrun","La mosquée est grande","Džamija je velika"],["اَلْبَابُ مَفْتُوحٌ","al-bâbu maftûḥun","La porte est ouverte","Vrata su otvorena"],["أَيْنَ الْقَلَمُ؟","ayna l-qalamu ?","Où est le stylo ?","Gdje je olovka?"],["هِيَ أُخْتِي","hiya ukhtî","C'est ma sœur","To je moja sestra"],["اَلْمَاءُ بَارِدٌ","al-mâ'u bâridun","L'eau est froide","Voda je hladna"],["هُوَ أَخِي","huwa akhî","C'est mon frère","To je moj brat"],["اَلْبَيْتُ صَغِيرٌ","al-baytu ṣaghîrun","La maison est petite","Kuća je mala"]];
+
+/* ---------- Grammaire de base ---------- */
+var GR=[
+ {t:"L'article « al- »",bs:"Član »al-«",p:"« al- » (اَلْ) veut dire « le / la / les ». Il se colle au mot. Devant une lettre lunaire, on entend le « l » ; devant une lettre solaire, le « l » disparaît et la lettre suivante est doublée (chadda).",
+  ex:[["كِتَاب","kitâb — un livre"],["اَلْكِتَاب","al-kitâb — le livre (lunaire)"],["شَمْس","shams — un soleil"],["اَلشَّمْس","ash-shams — le soleil (solaire)"]],
+  q:[["Comment dit-on « la maison » ?",["اَلْبَيْت","بَيْت","بَيْتَان"],0],["Dans اَلشَّمْس, entend-on le « l » ?",["Non, la lettre est solaire","Oui, la lettre est lunaire"],0],["Que veut dire « al- » ?",["le / la / les","un / une","et"],0]]},
+ {t:"Masculin et féminin",bs:"Muški i ženski rod",p:"Beaucoup de mots féminins finissent par le tâ' marboûṭa (ة), qui se lit « a » à la pause. On l'ajoute souvent au masculin pour faire le féminin.",
+  ex:[["طَالِب / طَالِبَة","ṭâlib / ṭâliba — étudiant / étudiante"],["مُسْلِم / مُسْلِمَة","muslim / muslima — musulman / musulmane"],["كَبِير / كَبِيرَة","kabîr / kabîra — grand / grande"]],
+  q:[["Quel mot est féminin ?",["مُسْلِمَة","مُسْلِم","كِتَاب"],0],["Quelle lettre marque souvent le féminin ?",["ة (tâ' marboûṭa)","ب","و"],0],["Le féminin de كَبِير est :",["كَبِيرَة","كِبَار","أَكْبَر"],0]]},
+ {t:"Les pronoms",bs:"Zamjenice",p:"Les pronoms personnels isolés. En arabe, « tu » change selon qu'on parle à un homme ou à une femme.",
+  ex:[["أَنَا","anâ — je"],["أَنْتَ","anta — tu (à un homme)"],["أَنْتِ","anti — tu (à une femme)"],["هُوَ","huwa — il"],["هِيَ","hiya — elle"],["نَحْنُ","naḥnu — nous"]],
+  q:[["Que veut dire هِيَ ?",["elle","il","nous"],0],["Pour dire « tu » à une femme :",["أَنْتِ","أَنْتَ","أَنَا"],0],["Que veut dire نَحْنُ ?",["nous","vous","ils"],0]]},
+ {t:"La phrase nominale",bs:"Imenska rečenica",p:"Au présent, l'arabe n'utilise pas de verbe « être ». On met simplement le sujet puis ce qu'on dit de lui.",
+  ex:[["أَنَا طَالِبٌ","anâ ṭâlibun — je (suis) étudiant"],["هٰذَا بَيْتٌ","hâdhâ baytun — ceci (est) une maison"],["اَلْبَابُ مَفْتُوحٌ","al-bâbu maftûḥun — la porte (est) ouverte"]],
+  q:[["Traduisez : هٰذَا كِتَابٌ",["Ceci est un livre","Le livre est ici","Un grand livre"],0],["Faut-il un verbe « être » au présent ?",["Non","Oui, toujours"],0],["أَنَا مُسْلِمٌ veut dire :",["Je suis musulman","Tu es musulman","Il est musulman"],0]]},
+ {t:"L'adjectif",bs:"Pridjev",p:"L'adjectif se place après le nom et s'accorde avec lui : masculin ou féminin, avec ou sans « al- ».",
+  ex:[["بَيْتٌ كَبِيرٌ","baytun kabîrun — une grande maison"],["غُرْفَةٌ كَبِيرَةٌ","ghurfatun kabîratun — une grande chambre"],["اَلْبَيْتُ الْكَبِيرُ","al-baytu l-kabîru — la grande maison"]],
+  q:[["Où se place l'adjectif ?",["Après le nom","Avant le nom"],0],["« une grande chambre » :",["غُرْفَةٌ كَبِيرَةٌ","غُرْفَةٌ كَبِيرٌ","كَبِيرٌ غُرْفَةٌ"],0],["« la grande maison » :",["اَلْبَيْتُ الْكَبِيرُ","بَيْتٌ الْكَبِيرُ","اَلْبَيْتُ كَبِيرٌ"],0]]},
+ {t:"Le complément du nom (iḍâfa)",bs:"Genitivna veza (idafa)",p:"Pour dire « le … de … », on met deux noms l'un après l'autre. Le premier ne prend jamais « al- » ; le second est au cas indirect (souvent « -i »).",
+  ex:[["كِتَابُ الطَّالِبِ","kitâbu ṭ-ṭâlibi — le livre de l'étudiant"],["بَابُ الْبَيْتِ","bâbu l-bayti — la porte de la maison"],["إِمَامُ الْمَسْجِدِ","imâmu l-masjidi — l'imam de la mosquée"]],
+  q:[["« la porte de la maison » :",["بَابُ الْبَيْتِ","اَلْبَابُ الْبَيْتِ","بَابٌ بَيْتٌ"],0],["Le premier nom de l'iḍâfa prend-il « al- » ?",["Non, jamais","Oui, toujours"],0],["إِمَامُ الْمَسْجِدِ veut dire :",["l'imam de la mosquée","la mosquée de l'imam","un grand imam"],0]]}
+];
+
+/* ---------- Formules et Coran mot à mot (textes arabes inchangés, pas de voix de synthèse) ---------- */
+var FO=[
+ {id:"bsm",t:"La basmala",ref:"Coran 1:1",q:1,w:[["بِسْمِ","bismi","au nom de"],["اللَّهِ","Allâhi","Allah"],["الرَّحْمَٰنِ","ar-Raḥmâni","le Tout Miséricordieux"],["الرَّحِيمِ","ar-Raḥîmi","le Très Miséricordieux"]],
+  tz:"Ar-Raḥmân et Ar-Raḥîm sont des noms de louange : la miséricorde d'Allah (Subhânahu wa Ta'âlâ) ne ressemble pas à celle des créatures ; ce n'est pas une émotion."},
+ {id:"fat",t:"Al-Fâtiha (l'Ouverture)",ref:"Coran 1:1-7",q:1,v:[
+  {n:1,w:[["بِسْمِ","bismi","au nom de"],["اللَّهِ","Allâhi","Allah"],["الرَّحْمَٰنِ","ar-Raḥmâni","le Tout Miséricordieux"],["الرَّحِيمِ","ar-Raḥîmi","le Très Miséricordieux"]]},
+  {n:2,w:[["الْحَمْدُ","al-ḥamdu","la louange"],["لِلَّهِ","lillâhi","(est) à Allah"],["رَبِّ","rabbi","Seigneur"],["الْعَالَمِينَ","al-'âlamîna","des mondes"]]},
+  {n:3,w:[["الرَّحْمَٰنِ","ar-Raḥmâni","le Tout Miséricordieux"],["الرَّحِيمِ","ar-Raḥîmi","le Très Miséricordieux"]]},
+  {n:4,w:[["مَالِكِ","mâliki","Maître"],["يَوْمِ","yawmi","du Jour"],["الدِّينِ","ad-dîni","de la Rétribution"]]},
+  {n:5,w:[["إِيَّاكَ","iyyâka","c'est Toi (seul)"],["نَعْبُدُ","na'budu","que nous adorons"],["وَإِيَّاكَ","wa-iyyâka","et c'est Toi (seul)"],["نَسْتَعِينُ","nasta'înu","dont nous demandons l'aide"]]},
+  {n:6,w:[["اهْدِنَا","ihdinâ","guide-nous"],["الصِّرَاطَ","aṣ-ṣirâṭa","(sur) le chemin"],["الْمُسْتَقِيمَ","al-mustaqîma","droit"]]},
+  {n:7,w:[["صِرَاطَ","ṣirâṭa","le chemin"],["الَّذِينَ","alladhîna","de ceux"],["أَنْعَمْتَ","an'amta","que Tu as comblés de bienfaits"],["عَلَيْهِمْ","'alayhim","(sur eux)"],["غَيْرِ","ghayri","non pas (le chemin)"],["الْمَغْضُوبِ","al-maghḍûbi","de ceux qui ont encouru la colère"],["عَلَيْهِمْ","'alayhim","(sur eux)"],["وَلَا","wa-lâ","ni"],["الضَّالِّينَ","aḍ-ḍâllîna","des égarés"]]}],
+  tz:"Verset 7 : la colère (al-ghaḍab) attribuée à Allah (Subhânahu wa Ta'âlâ) ne ressemble pas à celle des créatures ; ce n'est pas une émotion. Les savants l'expliquent comme Sa volonté de punir."},
+ {id:"sub",t:"Subḥâna Llâh",ref:"Formule de dhikr",w:[["سُبْحَانَ","subḥâna","pureté / gloire à"],["اللَّهِ","Allâhi","Allah"]],tz:"Le sens : Allah (Subhânahu wa Ta'âlâ) est exempt de tout défaut et de toute ressemblance avec Sa création."},
+ {id:"ham",t:"Al-ḥamdu li-Llâh",ref:"Formule de dhikr",w:[["الْحَمْدُ","al-ḥamdu","la louange"],["لِلَّهِ","lillâhi","(est) à Allah"]]},
+ {id:"akb",t:"Allâhu akbar",ref:"Formule de dhikr",w:[["اللَّهُ","Allâhu","Allah"],["أَكْبَرُ","akbaru","est plus grand"]],tz:"Plus grand en majesté, en puissance et en rang, et non par la taille ni par un lieu."},
+ {id:"tah",t:"Lâ ilâha illâ Llâh",ref:"Formule de l'unicité",w:[["لَا","lâ","il n'y a pas"],["إِلَٰهَ","ilâha","de divinité"],["إِلَّا","illâ","sauf"],["اللَّهُ","Allâhu","Allah"]]},
+ {id:"ast",t:"Astaghfiru Llâh",ref:"Formule de repentir",w:[["أَسْتَغْفِرُ","astaghfiru","je demande pardon à"],["اللَّهَ","Allâha","Allah"]]},
+ {id:"ins",t:"In shâ'a Llâh",ref:"Formule (voir Coran 18:23-24)",w:[["إِنْ","in","si"],["شَاءَ","shâ'a","(le) veut"],["اللَّهُ","Allâhu","Allah"]]},
+ {id:"slm",t:"La salutation",ref:"Formule de salutation",w:[["السَّلَامُ","as-salâmu","la paix"],["عَلَيْكُمْ","'alaykum","sur vous"],["وَرَحْمَةُ","wa-raḥmatu","et la miséricorde"],["اللَّهِ","Allâhi","d'Allah"],["وَبَرَكَاتُهُ","wa-barakâtuhu","et Ses bénédictions"]]},
+ {id:"jzk",t:"Jazâka Llâhu khayran",ref:"Formule de remerciement",w:[["جَزَاكَ","jazâka","qu'Il te récompense"],["اللَّهُ","Allâhu","Allah"],["خَيْرًا","khayran","par un bien"]]}
+];
+
+/* ---------- Parcours de 30 jours ---------- */
+var LEC=[
+ {t:["Syllabes courtes","Kratki slogovi"],d:["Une lettre et une voyelle courte : ba, bi, bu.","Slovo i kratki vokal: ba, bi, bu."]},
+ {t:["Voyelles longues","Dugi vokali"],d:["Une lettre et une voyelle longue : bâ, bî, bû.","Slovo i dugi vokal: bâ, bî, bû."]},
+ {t:["Mots courts","Kratke riječi"],d:["Des mots de 2 ou 3 lettres.","Riječi od 2 ili 3 slova."]},
+ {t:["Mots plus longs","Duže riječi"],d:["Des mots de 4 lettres et plus.","Riječi od 4 i više slova."]},
+ {t:["Petites phrases","Kratke rečenice"],d:["Lire et comprendre une phrase simple.","Čitati i razumjeti kratku rečenicu."]}
+];
+function plan(d){/* d : 1..30 */
+ var s=[],lv=Math.min(4,Math.floor((d-1)/6)),th=VOC[(d-1)%VOC.length].id,extra=(d-1)%4,r=Math.floor((d-1)/4);
+ if(dueKeys().length)s.push({k:"rev"});
+ s.push({k:"lec",lv:lv});
+ s.push({k:"voc",th:th});
+ if(extra===0)s.push({k:"form",i:r%FO.length});
+ else if(extra===1)s.push({k:"sim",i:r%SIM.length});
+ else if(extra===2)s.push({k:"gram",i:r%GR.length});
+ else s.push({k:"dic",th:th});
+ s.push({k:"ecr"});
+ return s;}
+function stepLabel(st){
+ if(st.k==="rev")return [T("Révision","Ponavljanje"),dueKeys().length+" "+T("question(s) à revoir aujourd'hui","pitanja za danas")];
+ if(st.k==="sim")return [T("Lettres jumelles","Slična slova")+" · "+SIM[st.i].g.join(" "),T("Ne plus les confondre","Da ih više ne miješaš")];
+ if(st.k==="ecr")return [T("Écriture pas à pas","Pisanje korak po korak"),T("La lettre suivante : seule, début, milieu, fin, puis petits mots","Sljedeće slovo: samo, početak, sredina, kraj, pa riječi")];
+ if(st.k==="lec")return [T("Lecture","Čitanje")+" · "+T(LEC[st.lv].t[0],LEC[st.lv].t[1]),T(LEC[st.lv].d[0],LEC[st.lv].d[1])];
+ if(st.k==="voc"){var th=VOC.filter(function(x){return x.id===st.th;})[0];return [T("Vocabulaire","Vokabular")+" · "+T(th.t[0],th.t[1]),T("5 mots à apprendre","5 riječi za učenje")];}
+ if(st.k==="form")return [T("Mot à mot","Riječ po riječ")+" · "+FO[st.i].t,FO[st.i].ref];
+ if(st.k==="gram")return [T("Grammaire","Gramatika")+" · "+T(GR[st.i].t,GR[st.i].bs),T("Leçon et 3 questions","Lekcija i 3 pitanja")];
+ return [T("Dictée","Diktat"),T("Écouter puis écrire 4 mots","Slušaj i napiši 4 riječi")];}
+var DAYS=ls("sn-arp-days")||{};
+/* Révision espacée : une question réussie revient après 3, 7, 15, 30 puis 60 jours ; ratée ou « Je ne sais pas », elle revient le lendemain */
+var SRS=ls("sn-arp-srs")||{},IV=[1,3,7,15,30,60];
+function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+(function(){var old=ls("sn-arp-err");if(old&&old.length){old.forEach(function(k){if(!SRS[k])SRS[k]={b:0,d:today()};});ls("sn-arp-srs",SRS);try{localStorage.removeItem("sn-arp-err");}catch(e){}}})();
+function sched(k,ok){if(!k||NOSRS)return;var x=SRS[k];if(ok){var b=x?Math.min(5,x.b+1):1;SRS[k]={b:b,d:today()+IV[b]};}else{SRS[k]={b:0,d:today()+IV[0]};}ls("sn-arp-srs",SRS);}
+function dueKeys(){var t=today();return Object.keys(SRS).filter(function(k){return SRS[k].d<=t&&/^(w|p|g|syl|sim):/.test(k);});}
+function knownN(){return Object.keys(SRS).filter(function(k){return SRS[k].b>=3;}).length;}
+var NOSRS=false;
+function curDay(){for(var d=1;d<=30;d++){if(!DAYS[d])return d;}return 30;}
+function addErr(k){sched(k,false);}
+function delErr(k){sched(k,true);}
+
+/* ---------- Générateurs de questions ---------- */
+function qSyl(n,long){var out=[];pick(LET,n).forEach(function(L){var V=long?LONG:HAR,v=V[Math.floor(Math.random()*3)];var tr=L[1]+v[1];
+  var opts=shuf([tr].concat(V.filter(function(x){return x!==v;}).map(function(x){return L[1]+x[1];})));
+  out.push({k:"syl:"+L[0]+v[0],show:"<div class='ar big'>"+L[0]+v[0]+"</div>",hint:T("Comment se lit cette syllabe ?","Kako se čita ovaj slog?"),say:L[0]+v[0],opts:opts,ans:opts.indexOf(tr),fb:"<span class='ar' style='font-size:1.6rem'>"+L[0]+v[0]+"</span> = « "+tr+" »"});});return out;}
+function qWords(n,longW){var pool=ALLW.filter(function(w){var l=strip(w.ar).length;return longW?l>=4:l<=3;});var out=[];
+ pick(pool,n).forEach(function(w){var others=pick(pool.filter(function(x){return x.k!==w.k;}),3).map(function(x){return x.tr;});var opts=shuf([w.tr].concat(others));
+  out.push({k:"w:"+w.k,show:"<div class='ar mid'>"+w.ar+"</div>",hint:T("Comment se lit ce mot ?","Kako se čita ova riječ?"),say:w.ar,opts:opts,ans:opts.indexOf(w.tr),fb:"<span class='ar' style='font-size:1.5rem'>"+w.ar+"</span> = <b>"+w.tr+"</b> · "+esc(mean(w))});});return out;}
+function qPhr(n){var out=[];pick(PHR.map(function(p,i){return [p,i];}),n).forEach(function(x){var p=x[0],m=LG==="bs"?p[3]:p[2];var others=pick(PHR.filter(function(y){return y!==p;}),3).map(function(y){return LG==="bs"?y[3]:y[2];});var opts=shuf([m].concat(others));
+  out.push({k:"p:"+x[1],show:"<div class='ar mid'>"+p[0]+"</div>",hint:T("Que veut dire cette phrase ?","Šta znači ova rečenica?"),say:p[0],opts:opts,ans:opts.indexOf(m),fb:"<b>"+esc(p[1])+"</b> : "+esc(m)});});return out;}
+function qLec(lv,n){n=n||6;if(lv===0)return qSyl(n,false);if(lv===1)return qSyl(n,true);if(lv===2)return qWords(n,false);if(lv===3)return qWords(n,true);return qPhr(n);}
+function qVoc(words){return words.map(function(w){var others=pick(ALLW.filter(function(x){return x.th===w.th&&x.k!==w.k;}),3).map(mean);var opts=shuf([mean(w)].concat(others));
+ return {k:"w:"+w.k,show:"<div class='ar mid'>"+w.ar+"</div><div class='hint'>"+esc(w.tr)+"</div>",hint:T("Que veut dire ce mot ?","Šta znači ova riječ?"),say:w.ar,opts:opts,ans:opts.indexOf(mean(w)),fb:"<span class='ar' style='font-size:1.5rem'>"+w.ar+"</span> = "+esc(mean(w))};});}
+function qGram(g){return g.q.map(function(q,i){var o=q[1].map(function(x,j){return [x,j];});var s=shuf(o);var isAr=/[؀-ۿ]/.test(q[1][0]);
+ return {k:"g:"+GR.indexOf(g)+":"+i,show:"<div style='font-size:1.1rem;font-weight:600'>"+esc(q[0]).replace(/([؀-ۿً-ْٰ ]+[؀-ۿً-ْٰ])/g,"<span class='ar' style='font-size:1.5rem'>$1</span>")+"</div>",hint:"",opts:s.map(function(x){return x[0];}),arOpts:isAr,ans:s.map(function(x){return x[1];}).indexOf(q[2]),fb:T("Bonne réponse : ","Tačan odgovor: ")+"<b>"+esc(q[1][q[2]])+"</b>"};});}
+function qFromKey(k){var p=k.split(":");
+ if(p[0]==="w"){var w=ALLW.filter(function(x){return x.k===p[1];})[0];return w?qVoc([w])[0]:null;}
+ if(p[0]==="p"){var ph=PHR[+p[1]];if(!ph)return null;var m=LG==="bs"?ph[3]:ph[2];var opts=shuf([m].concat(pick(PHR.filter(function(y){return y!==ph;}),3).map(function(y){return LG==="bs"?y[3]:y[2];})));return {k:k,show:"<div class='ar mid'>"+ph[0]+"</div>",hint:T("Que veut dire cette phrase ?","Šta znači ova rečenica?"),say:ph[0],opts:opts,ans:opts.indexOf(m),fb:"<b>"+esc(ph[1])+"</b> : "+esc(m)};}
+ if(p[0]==="g"){var g=GR[+p[1]];return g?qGram(g)[+p[2]]:null;}
+ if(p[0]==="sim"){var qs=qSim(+p[1],10).filter(function(q){return q.k===k;});return qs[0]||null;}
+ if(p[0]==="syl"){var ch=p[1],tr=null;LET.forEach(function(L){if(ch.indexOf(L[0])===0)tr=L[1];});var vv=HAR.concat(LONG).filter(function(v){return ch.slice(1)===v[0];})[0];if(!tr||!vv)return null;var V=HAR.indexOf(vv)>=0?HAR:LONG;var opts=shuf(V.map(function(x){return tr+x[1];}));return {k:k,show:"<div class='ar big'>"+ch+"</div>",hint:T("Comment se lit cette syllabe ?","Kako se čita ovaj slog?"),say:ch,opts:opts,ans:opts.indexOf(tr+vv[1]),fb:"<span class='ar' style='font-size:1.6rem'>"+ch+"</span> = « "+tr+vv[1]+" »"};}
+ return null;}
+
+/* ---------- Moteur de quiz (toujours avec « Je ne sais pas ») ---------- */
+var Q=null;
+function runQuiz(title,qs,done){Q={title:title,qs:qs.filter(Boolean),i:0,ok:0,done:done};drawQ();}
+function drawQ(){var q=Q.qs[Q.i];if(!q){return endQ();}
+ M.innerHTML="<div class='card q'><div class='prog'><span>"+esc(Q.title)+"</span><span>"+(Q.i+1)+" / "+Q.qs.length+"</span></div>"+q.show+(q.hint?"<div class='hint'>"+q.hint+"</div>":"")+(q.say?"<div class='row' style='justify-content:center'>"+sndBtn(q.say)+"</div>":"")+
+  "<div class='opts'>"+q.opts.map(function(o,i){return "<button type='button' data-o='"+i+"'"+(q.arOpts?" class='ar'":"")+">"+esc(o)+"</button>";}).join("")+"</div>"+
+  "<button type='button' class='idk' data-o='-1'>"+T("Je ne sais pas","Ne znam")+"</button><div id='fb'></div></div>";}
+function answer(i){var q=Q.qs[Q.i],bs=M.querySelectorAll("[data-o]");if(!q||M.querySelector("#fb").innerHTML)return;
+ bs.forEach(function(b){b.disabled=true;var o=+b.getAttribute("data-o");if(o===q.ans)b.classList.add("good");else if(o===i&&i>=0)b.classList.add("bad");});
+ var fb=M.querySelector("#fb");
+ Q.res=Q.res||[];Q.res.push({lv:q.lv,ok:i===q.ans});if(i===q.ans){Q.ok++;delErr(q.k);if(KID){kidStar();}fb.className="fb ok";fb.innerHTML=(KID?"⭐ ":"✓ ")+T("Bien lu !","Tačno!")+" "+q.fb;}
+ else if(i<0){addErr(q.k);fb.className="fb idk2";fb.innerHTML=(KID?"🙂 "+T("Ce n'est pas grave. ","Nije strašno. "):T("Pas de souci : on la reverra en révision. ","Nema problema: ponovit ćemo je. "))+q.fb;}
+ else{addErr(q.k);fb.className="fb no";fb.innerHTML="✗ "+q.fb;}
+ fb.insertAdjacentHTML("beforeend","<div class='row' style='justify-content:flex-end;margin-bottom:0'><button type='button' class='pri' data-next='1'>"+(Q.i+1<Q.qs.length?T("Suivante →","Dalje →"):T("Terminer","Završi"))+"</button></div>");}
+function endQ(){var n=Q.qs.length,ok=Q.ok,d=Q.done;M.innerHTML="<div class='card q'><div style='font-size:2.4rem'>"+(ok===n?"🌟":ok>=n/2?"⭐":"🌱")+"</div><h2 style='margin:4px 0'>"+ok+" / "+n+"</h2><p class='note'>"+(KID?(ok?T("Bravo ! Tu as gagné ","Bravo! Osvojio si ")+ok+" ⭐":T("Ce n'est pas grave, on recommence quand tu veux.","Nije strašno, ponovi kad hoćeš.")):ok===n?T("Tout juste, mâ shâ'a Llâh !","Sve tačno, mašallah!"):T("Les questions manquées reviendront en révision.","Propuštena pitanja vratit će se u ponavljanju."))+"</p><button type='button' class='pri' data-fin='1'>"+T("Continuer","Nastavi")+"</button></div>";Q.fin=d;}
+
+/* ---------- Écrans ---------- */
+var STACK=[];
+function go(fn){STACK.push(fn);fn();window.scrollTo(0,0);}
+function busy(){return !!(Q||CARD||DIC||DAY);}
+function back(){try{speechSynthesis.cancel();}catch(e){}var was=busy();Q=null;CARD=null;DIC=null;DAY=null;FSEL=null;
+ if(STACK.length>1){if(!was||STACK.length>1){STACK.pop();}STACK[STACK.length-1]();window.scrollTo(0,0);bk();return true;}
+ if(was){home();window.scrollTo(0,0);bk();return true;}return false;}
+function bk(){var b=document.getElementById("back");if(b)b.style.visibility=(STACK.length>1||busy())?"visible":"hidden";}
+new MutationObserver(bk).observe(M,{childList:true});
+window.__back=back;
+document.getElementById("back").addEventListener("click",function(){if(!back()){try{parent.postMessage({snArpBack:1},"*");}catch(e){}}});
+
+function home(){if(KID)return kidHome();TTL.textContent=T("Progresser en arabe","Napredak u arapskom");var d=curDay(),n=Object.keys(DAYS).length,due=dueKeys().length,tst=ls("sn-arp-test");
+ M.innerHTML=(!tst&&!n?"<div class='card' style='border:2px solid var(--ac2)'><b>🧭 "+T("Vous lisez déjà un peu l'arabe ?","Već malo čitaš arapski?")+"</b><p class='note' style='margin:4px 0 8px'>"+T("Le test de niveau (10 questions, avec « Je ne sais pas ») vous fait commencer au bon jour du parcours.","Test nivoa (10 pitanja, sa »Ne znam«) te postavlja na pravi dan programa.")+"</p><div class='row' style='margin:0'><button type='button' class='pri' data-test='1'>"+T("Faire le test","Uradi test")+"</button><button type='button' data-test='0'>"+T("Commencer au jour 1","Počni od dana 1")+"</button></div></div>":"")+
+ "<div class='day'><div class='n'>"+T("Parcours de 30 jours","Program od 30 dana")+"</div><h3>"+T("Jour ","Dan ")+d+" · "+T("environ 10 minutes","oko 10 minuta")+"</h3>"+
+ "<ul class='steps'>"+plan(d).map(function(st,i){var l=stepLabel(st);return "<li><i>"+(i+1)+"</i><div><b>"+esc(l[0])+"</b><small>"+esc(l[1])+"</small></div></li>";}).join("")+"</ul>"+
+ "<button type='button' class='pri' data-day='"+d+"' style='width:100%'>"+(n?T("Continuer le parcours","Nastavi program"):T("Commencer le jour 1","Počni dan 1"))+"</button>"+
+ "<div class='bar'><span style='width:"+Math.round(n/30*100)+"%'></span></div><small class='note'>"+n+" / 30 "+T("jours faits","dana završeno")+" · "+knownN()+" "+T("acquis","naučeno")+(due?" · "+due+" "+T("à réviser aujourd'hui","za danas"):"")+"</small>"+
+ "<div class='cal'>"+Array.from({length:30},function(_,i){var k=i+1;return "<span class='"+(DAYS[k]?"ok":k===d?"cur":"")+"'>"+k+"</span>";}).join("")+"</div></div>"+
+ "<h2 class='g'>"+T("S'entraîner librement","Slobodna vježba")+"</h2><div class='tiles'>"+
+ tile(1,"lec","📖",T("Lecture progressive","Postepeno čitanje"),T("Syllabes, mots, phrases","Slogovi, riječi, rečenice"))+
+ tile(2,"voc","🗂️",T("Vocabulaire","Vokabular"),ALLW.length+" "+T("mots en 6 thèmes","riječi u 6 tema"))+
+ tile(4,"dic","🎧",T("Dictée","Diktat"),T("Écouter, puis écrire","Slušaj, pa napiši"))+
+ tile(3,"sim","🔍",T("Lettres jumelles","Slična slova"),T("ب ت ث, ج ح خ, س ش…","ب ت ث, ج ح خ, س ش…"))+
+ tile(4,"ecr","🪜",T("Écrire pas à pas","Pisanje korak po korak"),T("Seule, début, milieu, fin, petits mots","Samo, početak, sredina, kraj, riječi"))+
+ tile(3,"gram","🧩",T("Grammaire de base","Osnove gramatike"),GR.length+" "+T("petites leçons","kratkih lekcija"))+
+ tile(1,"form","📜",T("Formules mot à mot","Formule riječ po riječ"),T("Al-Fâtiha, dhikr, salutations","El-Fatiha, zikr, selam"))+
+ tile(2,"rev","🔁",T("Révision espacée","Razmaknuto ponavljanje"),due?due+" "+T("à revoir aujourd'hui","za danas"):T("Rien à revoir aujourd'hui","Danas ništa"))+"</div>"+
+ (tst?"<p class='note' style='margin-top:10px'>"+T("Test de niveau fait : niveau ","Test urađen: nivo ")+tst.lvl+" / 5. <button type='button' class='snd' data-test='1'>"+T("Refaire le test","Ponovi test")+"</button></p>":"")+
+ "<p class='src'>"+T("Contenus rédigés pour Sanadiya : à faire vérifier par l'imam. La voix de l'écoute est celle du téléphone ; elle n'est jamais utilisée pour le Coran ni pour les formules.","Sadržaj je napisan za Sanadiju: neka ga provjeri imam. Glas je glas telefona; nikad se ne koristi za Kur'an ni za formule.")+"</p>";}
+function tile(k,m,e,t,s){return "<button type='button' class='tile k"+k+"' data-sec='"+m+"'><span class='emo' aria-hidden='true'>"+e+"</span><b>"+esc(t)+"</b><small>"+esc(s)+"</small></button>";}
+
+/* Test de niveau : 2 questions par niveau de lecture */
+function testStart(){var qs=[];for(var lv=0;lv<5;lv++){qLec(lv,2).forEach(function(q){q.lv=lv;qs.push(q);});}NOSRS=true;
+ runQuiz(T("Test de niveau","Test nivoa"),qs,function(){NOSRS=KID;var res=(Q&&Q.res)||[],L=0;for(var lv=0;lv<5;lv++){var r=res.filter(function(x){return x.lv===lv;});if(r.length&&r.every(function(x){return x.ok;}))L=lv+1;else break;}
+  var start=Math.min(25,L*6+1);for(var d=1;d<start;d++){if(!DAYS[d])DAYS[d]="test";}ls("sn-arp-days",DAYS);ls("sn-arp-test",{lvl:L,start:start,date:today()});
+  M.innerHTML="<div class='card q'><div style='font-size:2.4rem'>🧭</div><h2>"+(L===0?T("On commence au début","Počinjemo od početka"):T("Niveau ","Nivo ")+L+" / 5")+"</h2><p>"+(L===0?T("Le parcours commence au jour 1 : les syllabes.","Program počinje od dana 1: slogovi."):T("Vous commencez au jour ","Počinješ od dana ")+start+" : "+esc(T(LEC[Math.min(4,L)].t[0],LEC[Math.min(4,L)].t[1]))+".")+"</p><p class='note'>"+T("Les jours passés restent ouverts : vous pouvez y revenir quand vous voulez.","Preskočeni dani ostaju otvoreni.")+"</p><button type='button' class='pri' data-home='1'>"+T("Voir mon parcours","Pogledaj program")+"</button></div>";});}
+
+/* Lecture */
+function lecHome(){TTL.textContent=T("Lecture progressive","Postepeno čitanje");
+ M.innerHTML=LEC.map(function(l,i){return "<button type='button' class='tile k"+(i%4+1)+"' data-lec='"+i+"' style='margin-bottom:6px'><b>"+(i+1)+". "+esc(T(l.t[0],l.t[1]))+"</b><small>"+esc(T(l.d[0],l.d[1]))+"</small></button>";}).join("")+
+ "<p class='note'>"+T("Chaque série a 6 questions. 🔊 fait entendre la syllabe, le mot ou la phrase.","Svaka serija ima 6 pitanja. 🔊 pušta slog, riječ ili rečenicu.")+"</p>";}
+
+/* Vocabulaire */
+function vocHome(){TTL.textContent=T("Vocabulaire","Vokabular");var kn=ls("sn-arp-known")||{};
+ M.innerHTML="<div class='tiles'>"+VOC.map(function(th,i){var c=th.w.filter(function(_,j){return kn[th.id+j];}).length;return "<button type='button' class='tile k"+(i%4+1)+"' data-th='"+th.id+"'><span class='emo'>"+th.e+"</span><b>"+esc(T(th.t[0],th.t[1]))+"</b><small>"+c+" / "+th.w.length+" "+T("mots sus","naučenih riječi")+"</small></button>";}).join("")+"</div>";}
+function vocTheme(id){var th=VOC.filter(function(x){return x.id===id;})[0];TTL.textContent=T(th.t[0],th.t[1]);
+ M.innerHTML="<div class='row'><button type='button' class='pri' data-cards='"+id+"'>"+T("Apprendre (cartes)","Uči (kartice)")+"</button><button type='button' data-vq='"+id+"'>"+T("Me tester","Testiraj me")+"</button></div><div class='card'>"+
+ th.w.map(function(w,j){return "<div class='ex'><span>"+esc(w[1])+" · "+esc(LG==="bs"?w[3]:w[2])+"</span><span class='ar'>"+w[0]+"</span></div>";}).join("")+"</div>";}
+var CARD=null;
+function cards(words,title,done){CARD={w:words,i:0,show:false,title:title,done:done};drawCard();}
+function drawCard(){var w=CARD.w[CARD.i];if(!w){var d=CARD.done;CARD=null;return d&&d();}
+ M.innerHTML="<div class='prog'><span>"+esc(CARD.title)+"</span><span>"+(CARD.i+1)+" / "+CARD.w.length+"</span></div>"+
+ "<button type='button' class='flip' data-flip='1' aria-label='"+T("Retourner la carte","Okreni karticu")+"'><span class='ar'>"+w.ar+"</span>"+(CARD.show?"<span class='tr'>"+esc(w.tr)+"</span><span class='mn'>"+esc(mean(w))+"</span>":"<span class='mn'>"+T("Touchez pour voir le sens","Dodirni za značenje")+"</span>")+"</button>"+
+ "<div class='row sp'>"+sndBtn(w.ar)+"<span>"+(CARD.show?"<button type='button' data-know='0'>"+T("À revoir","Ponoviti")+"</button> <button type='button' class='pri' data-know='1'>"+T("Je sais ✓","Znam ✓")+"</button>":"")+"</span></div>";}
+
+/* Dictée */
+var DIC=null;
+function dictee(words,title,done){DIC={w:words,i:0,ok:0,title:title,done:done};drawDic();}
+function drawDic(){var w=DIC.w[DIC.i];if(!w){Q={qs:DIC.w,ok:DIC.ok};var d=DIC.done;DIC=null;Q.done=d;return endQ();}
+ var target=strip(w.ar).split(""),pool=target.slice(),extra=pick(LET.map(function(l){return l[0];}).filter(function(c){return target.indexOf(c)<0;}),Math.max(2,8-target.length));
+ DIC.target=target;DIC.cur=[];DIC.tiles=shuf(pool.concat(extra));DIC.checked=false;
+ rDic();setTimeout(function(){say(w.ar);},300);}
+function rDic(){var w=DIC.w[DIC.i];
+ M.innerHTML="<div class='card q'><div class='prog'><span>"+esc(DIC.title)+"</span><span>"+(DIC.i+1)+" / "+DIC.w.length+"</span></div>"+
+ "<div class='row' style='justify-content:center'>"+sndBtn(w.ar)+"</div><div class='hint'>"+(VOICE?T("Écoutez le mot, puis touchez les lettres dans l'ordre.","Slušaj riječ, pa dodiruj slova redom."):T("Voix arabe absente : lisez la phonétique « ","Nema arapskog glasa: čitaj transkripciju »")+esc(w.tr)+(VOICE?"":" »"))+"</div>"+
+ "<div class='slots ar' aria-live='polite'>"+(DIC.cur.length?"<span class='ar'>"+DIC.cur.map(function(i){return DIC.tiles[i];}).join("")+"</span>":"<span class='note' style='direction:ltr'>…</span>")+"</div>"+
+ "<div class='ltrs'>"+DIC.tiles.map(function(c,i){return "<button type='button' class='ar"+(DIC.cur.indexOf(i)>=0?" used":"")+"' data-lt='"+i+"'"+(DIC.cur.indexOf(i)>=0||DIC.checked?" disabled":"")+">"+c+"</button>";}).join("")+"</div>"+
+ "<div class='row' style='justify-content:center'><button type='button' data-dx='undo'"+(DIC.checked?" disabled":"")+">↶ "+T("Effacer une lettre","Obriši slovo")+"</button><button type='button' class='pri' data-dx='chk'"+(DIC.checked?" disabled":"")+">"+T("Vérifier","Provjeri")+"</button></div>"+
+ "<button type='button' class='idk' data-dx='idk'"+(DIC.checked?" disabled":"")+">"+T("Je ne sais pas","Ne znam")+"</button><div id='fb'></div></div>";}
+function dicCheck(idk){var w=DIC.w[DIC.i],got=DIC.cur.map(function(i){return DIC.tiles[i];}).join(""),ok=!idk&&got===DIC.target.join("");DIC.checked=true;if(ok){DIC.ok++;delErr("w:"+w.k);if(KID)kidStar();}else addErr("w:"+w.k);rDic();
+ var fb=M.querySelector("#fb");fb.className="fb "+(ok?"ok":idk?"idk2":"no");fb.innerHTML=(ok?"✓ "+T("Bien écrit !","Tačno napisano!"):(idk?"":"✗ ")+T("Le mot était : ","Riječ je bila: "))+" <span class='ar' style='font-size:1.6rem'>"+w.ar+"</span> · "+esc(w.tr)+" · "+esc(mean(w))+
+ "<div class='row' style='justify-content:flex-end;margin-bottom:0'><button type='button' class='pri' data-dx='next'>"+T("Suivant →","Dalje →")+"</button></div>";}
+function dicHome(){TTL.textContent=T("Dictée","Diktat");
+ M.innerHTML="<p class='note'>"+T("On entend un mot, puis on l'écrit en touchant les lettres dans l'ordre (de droite à gauche). Les voyelles ne sont pas demandées.","Čuje se riječ, pa je napišeš dodirujući slova redom (zdesna nalijevo). Vokali se ne traže.")+"</p><div class='tiles'>"+VOC.map(function(th,i){return "<button type='button' class='tile k"+(i%4+1)+"' data-dic='"+th.id+"'><span class='emo'>"+th.e+"</span><b>"+esc(T(th.t[0],th.t[1]))+"</b><small>"+T("5 mots","5 riječi")+"</small></button>";}).join("")+"</div>";}
+function dicWords(th,n){return pick(ALLW.filter(function(w){return w.th===th&&strip(w.ar).length<=5;}),n||5);}
+
+/* Grammaire */
+function gramHome(){TTL.textContent=T("Grammaire de base","Osnove gramatike");
+ M.innerHTML=(LG==="bs"?"<p class='note'>Objašnjenja su zasad na francuskom.</p>":"")+GR.map(function(g,i){return "<button type='button' class='tile k"+(i%4+1)+"' data-gr='"+i+"' style='margin-bottom:6px'><b>"+(i+1)+". "+esc(T(g.t,g.bs))+"</b><small>"+esc(g.p.slice(0,80))+"…</small></button>";}).join("");}
+function gramLesson(i,done){var g=GR[i];TTL.textContent=T(g.t,g.bs);
+ M.innerHTML="<div class='card'><h2 style='margin:0 0 6px;font-size:1.1rem'>"+esc(g.t)+"</h2><p>"+esc(g.p)+"</p>"+g.ex.map(function(e){return "<div class='ex'><span>"+esc(e[1])+"</span><span class='ar'>"+e[0]+"</span></div>";}).join("")+"</div>"+
+ "<button type='button' class='pri' data-gq='"+i+"' style='width:100%'>"+T("3 questions","3 pitanja")+"</button>";
+ GDONE=done||null;}
+var GDONE=null;
+
+/* Formules mot à mot */
+function formHome(){TTL.textContent=T("Formules mot à mot","Formule riječ po riječ");
+ M.innerHTML=(LG==="bs"?"<p class='note'>Značenja su zasad na francuskom.</p>":"")+"<div class='tiles'>"+FO.map(function(f,i){return "<button type='button' class='tile k"+(i%4+1)+"' data-fo='"+i+"'><span class='ar' style='font-size:1.4rem;color:var(--ac2)'>"+(f.w?f.w.map(function(x){return x[0];}).join(" "):"الْفَاتِحَة")+"</span><b>"+esc(f.t)+"</b><small>"+esc(f.ref)+"</small></button>";}).join("")+"</div>";}
+var FSEL=null;
+function formView(i,done){var f=FO[i];TTL.textContent=f.t;FSEL=FSEL&&FSEL.f===i?FSEL:{f:i,v:0,w:0,done:done};
+ var verses=f.v||[{n:0,w:f.w}],h="";
+ verses.forEach(function(v,vi){h+="<div class='card'>"+(f.v?"<div class='row sp' style='margin:0'><span class='chip'>"+T("Verset ","Ajet ")+v.n+"</span></div>":"")+
+  "<div class='verse ar'>"+v.w.map(function(x){return x[0];}).join(" ")+"</div>"+
+  "<div class='wbw'>"+v.w.map(function(x,wi){return "<button type='button' data-ww='"+vi+":"+wi+"' class='"+(FSEL.v===vi&&FSEL.w===wi?"on":"")+"'><span class='ar'>"+x[0]+"</span><small>"+esc(x[1])+"</small></button>";}).join("")+"</div>"+
+  (FSEL.v===vi?"<div class='wsel'><div class='ar'>"+v.w[FSEL.w][0]+"</div><b>"+esc(v.w[FSEL.w][1])+"</b> — "+esc(v.w[FSEL.w][2])+"</div>":"")+
+  "<p class='note' style='margin:4px 0 0'><b>"+T("Mot à mot : ","Riječ po riječ: ")+"</b>"+esc(v.w.map(function(x){return x[2];}).join(" "))+"</p></div>";});
+ M.innerHTML="<p class='ref'>"+esc(f.ref)+(f.q?" · "+T("texte du Coran : pas de voix de synthèse","tekst Kur'ana: bez sintetičkog glasa"):"")+"</p>"+h+(f.tz?"<div class='tz'><b>"+T("Tanzîh","Tenzih")+" : </b>"+esc(f.tz)+"</div>":"")+
+ "<p class='src'>"+T("Sens mot à mot rédigé pour l'étude : à faire vérifier par l'imam. Le texte arabe n'est pas modifié.","Značenje riječ po riječ napisano za učenje: neka ga provjeri imam. Arapski tekst nije mijenjan.")+"</p>"+
+ (FSEL.done?"<button type='button' class='pri' data-fdone='1' style='width:100%'>"+T("J'ai lu, étape suivante","Pročitao sam, dalje")+"</button>":"");}
+function toAr(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
+
+/* Révision */
+function revQs(n){return shuf(dueKeys()).slice(0,n||8).map(qFromKey).filter(Boolean);}
+function revHome(done){TTL.textContent=T("Révision","Ponavljanje");var qs=revQs(8);
+ if(!qs.length){M.innerHTML="<div class='card q'><div style='font-size:2rem'>🌿</div><p>"+T("Rien à réviser pour l'instant.","Zasad nema ništa za ponavljanje.")+"</p>"+(done?"<button type='button' class='pri' data-skip='1'>"+T("Étape suivante","Sljedeći korak")+"</button>":"")+"</div>";RDONE=done;return;}
+ runQuiz(T("Révision","Ponavljanje"),qs,done);}
+var RDONE=null;
+
+/* Jour du parcours */
+var DAY=null;
+function startDay(d){DAY={d:d,steps:plan(d),i:0};nextStep();}
+function nextStep(){if(!DAY)return;var st=DAY.steps[DAY.i];var l;
+ if(!st){DAYS[DAY.d]=new Date().toISOString().slice(0,10);ls("sn-arp-days",DAYS);var d=DAY.d;DAY=null;
+  M.innerHTML="<div class='card q'><div style='font-size:2.6rem'>🌟</div><h2>"+T("Jour ","Dan ")+d+" "+T("terminé","završen")+"</h2><p class='note'>"+T("Bârak Allâhu fîk. À demain pour le jour ","Barakallahu fik. Do sutra, dan ")+Math.min(30,d+1)+".</p><button type='button' class='pri' data-home='1'>"+T("Retour au parcours","Nazad na program")+"</button></div>";return;}
+ l=stepLabel(st);TTL.textContent=T("Jour ","Dan ")+DAY.d+" · "+(DAY.i+1)+"/"+DAY.steps.length;
+ var adv=function(){DAY.i++;nextStep();};
+ if(st.k==="rev")return revHome(adv);
+ if(st.k==="lec")return runQuiz(l[0],qLec(st.lv,6),adv);
+ if(st.k==="voc"){var kn=ls("sn-arp-known")||{},th=VOC.filter(function(x){return x.id===st.th;})[0];
+  var ws=ALLW.filter(function(w){return w.th===st.th;}),nw=ws.filter(function(w){return !kn[w.k];});if(nw.length<5)nw=nw.concat(pick(ws.filter(function(w){return nw.indexOf(w)<0;}),5-nw.length));nw=nw.slice(0,5);
+  return cards(nw,l[0],function(){runQuiz(l[0],qVoc(nw),adv);});}
+ if(st.k==="form"){FSEL=null;return formView(st.i,adv);}
+ if(st.k==="gram")return gramLesson(st.i,adv);
+ if(st.k==="sim")return simLesson(st.i,adv);
+ if(st.k==="ecr"){M.innerHTML="<div class='card q'><div style='font-size:2.4rem'>🪜</div><h2 style='margin:4px 0'>"+esc(l[0])+"</h2><p>"+esc(l[1])+"</p><p class='note'>"+T("L'écriture s'ouvre dans « Lire et écrire l'arabe ». Le jour est compté dès que vous l'ouvrez.","Pisanje se otvara u »Čitaj i piši arapski«. Dan se računa čim ga otvoriš.")+"</p><button type='button' class='pri' data-ecr='1' style='width:100%'>"+T("Écrire la lettre du jour","Piši slovo dana")+"</button><button type='button' class='idk' data-ecr='0'>"+T("Passer l'écriture aujourd'hui","Preskoči pisanje danas")+"</button></div>";ECRDONE=adv;return;}
+ return dictee(dicWords(st.th,4),l[0],adv);}
+var ECRDONE=null;
+function openEcr(){try{if(window.parent!==window){parent.postMessage({sn:"arp-pas"},"*");return true;}}catch(e){}location.href="arabe.html?pas=next";return true;}
+
+/* ---------- Version enfants (?kid=1) : grandes lettres, objets en images (jamais de personnes ni d'animaux), étoiles ---------- */
+var KID=/[?&]kid=1/.test(location.search);
+var KW=[["بَيْت","bayt","🏠","maison"],["بَاب","bâb","🚪","porte"],["كِتَاب","kitâb","📖","livre"],["قَلَم","qalam","✏️","crayon"],["مَاء","mâ'","💧","eau"],["خُبْز","khubz","🍞","pain"],["شَمْس","shams","☀️","soleil"],["قَمَر","qamar","🌙","lune"],
+ ["سَرِير","sarîr","🛏️","lit"],["كُرْسِيّ","kursiyy","🪑","chaise"],["نَافِذَة","nâfidha","🪟","fenêtre"],["تُفَّاحَة","tuffâḥa","🍎","pomme"],["مَوْز","mawz","🍌","banane"],["وَرْدَة","warda","🌹","rose"],["شَجَرَة","shajara","🌳","arbre"],
+ ["نَجْم","najm","⭐","étoile"],["سَيَّارَة","sayyâra","🚗","voiture"],["كُرَة","kura","⚽","ballon"],["سَاعَة","sâ'a","⌚","montre"],["مِفْتَاح","miftâḥ","🔑","clé"],["حَقِيبَة","ḥaqîba","🎒","sac"],["مِظَلَّة","miẓalla","☂️","parapluie"]];
+function kidStars(){return +(ls("sn-arp-kstars")||0);}
+function kidStar(){ls("sn-arp-kstars",kidStars()+1);}
+function qKidPic(n){var out=[];pick(KW,n).forEach(function(w,i){var o=shuf([w].concat(pick(KW.filter(function(x){return x!==w;}),2)));
+ out.push({k:"kid:"+w[0],show:"<div style='font-size:5rem;line-height:1.2'>"+w[2]+"</div>",hint:T("Quel mot va avec l'image ?","Koja riječ ide uz sliku?"),say:null,opts:o.map(function(x){return x[0];}),arOpts:true,ans:o.indexOf(w),fb:"<span class='ar' style='font-size:1.8rem'>"+w[0]+"</span> · "+esc(w[1])+" · "+esc(w[3])});});return out;}
+/* Lettre → mot illustré (objets et plantes seulement) */
+var KL=[["ب","بَيْت","🏠","maison"],["ت","تُفَّاحَة","🍎","pomme"],["ج","جَبَل","⛰️","montagne"],["ح","حَقِيبَة","🎒","sac"],["خ","خُبْز","🍞","pain"],["د","دَفْتَر","📒","cahier"],["ز","زَهْرَة","🌼","fleur"],["س","سَرِير","🛏️","lit"],["ش","شَمْس","☀️","soleil"],["ط","طَائِرَة","✈️","avion"],["ع","عِنَب","🍇","raisin"],["ف","فِنْجَان","☕","tasse"],["ق","قَلَم","✏️","crayon"],["ك","كِتَاب","📖","livre"],["ل","لَيْمُون","🍋","citron"],["م","مَاء","💧","eau"],["ن","نَجْم","⭐","étoile"],["ه","هَدِيَّة","🎁","cadeau"],["و","وَرْدَة","🌹","rose"]];
+/* Mois de l'Hégire */
+var HM=[["مُحَرَّم","Muḥarram","1er mois : début de l'année de l'Hégire. Le 10, c'est le jour de 'Âshûrâ'. C'est un des 4 mois sacrés."],["صَفَر","Ṣafar","2e mois de l'année."],["رَبِيع الأَوَّل","Rabî' al-awwal","3e mois : selon l'avis le plus connu, le Prophète ﷺ est né pendant ce mois ; il est aussi arrivé à Médine pendant ce mois."],["رَبِيع الآخِر","Rabî' al-âkhir","4e mois de l'année."],["جُمَادَى الأُولَى","Jumâdâ al-ûlâ","5e mois de l'année."],["جُمَادَى الآخِرَة","Jumâdâ al-âkhira","6e mois de l'année."],["رَجَب","Rajab","7e mois : un des 4 mois sacrés."],["شَعْبَان","Sha'bân","8e mois : le Prophète ﷺ y jeûnait beaucoup, avant Ramaḍân."],["رَمَضَان","Ramaḍân","9e mois : le mois du jeûne. La révélation du Coran y a commencé."],["شَوَّال","Shawwâl","10e mois : le 1er jour, c'est l'Aïd al-Fiṭr."],["ذُو القَعْدَة","Dhû l-qa'da","11e mois : un des 4 mois sacrés."],["ذُو الحِجَّة","Dhû l-ḥijja","12e mois : le mois du pèlerinage. Le 9, c'est le jour de 'Arafa ; le 10, l'Aïd al-Aḍḥâ. C'est un des 4 mois sacrés."]];
+function hijriNow(){try{var p=new Intl.DateTimeFormat("fr-u-ca-islamic-umalqura",{month:"numeric",day:"numeric",year:"numeric"}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=x.value;});return {m:+o.month,d:+o.day,y:parseInt(o.year,10)};}catch(e){return null;}}
+/* Arbre des étoiles */
+var TREE=[[0,"Une graine","Gagne des étoiles pour la faire pousser."],[5,"Une pousse","Elle sort de la terre !"],[15,"Un petit arbre","Il grandit."],[30,"Un bel arbre","Ses branches s'ouvrent."],[60,"Un arbre en fleurs","Il fleurit."],[100,"Un arbre plein de fruits","Mâ shâ'a Llâh !"]];
+function treeStage(n){var k=0;TREE.forEach(function(t,i){if(n>=t[0])k=i;});return k;}
+function treeSvg(k){var g="<svg viewBox='0 0 200 150' width='100%' style='max-width:260px;display:block;margin:0 auto' aria-hidden='true'><rect x='0' y='122' width='200' height='28' rx='8' fill='#9c7b4f'/><ellipse cx='100' cy='123' rx='70' ry='6' fill='#7aa35a'/>";
+ if(k===0)return g+"<ellipse cx='100' cy='118' rx='8' ry='5' fill='#6b4a2b'/></svg>";
+ if(k===1)return g+"<path d='M100 122 V100' stroke='#4f8a3a' stroke-width='4' stroke-linecap='round'/><ellipse cx='92' cy='100' rx='9' ry='5' fill='#5fae45' transform='rotate(-25 92 100)'/><ellipse cx='108' cy='98' rx='9' ry='5' fill='#5fae45' transform='rotate(25 108 98)'/></svg>";
+ var h=[0,0,40,62,70,72][k],r=[0,0,22,34,40,42][k],top=122-h;
+ g+="<path d='M100 122 V"+(top+10)+"' stroke='#7a5230' stroke-width='"+(k>2?10:7)+"' stroke-linecap='round'/>";
+ if(k>2)g+="<path d='M100 "+(top+30)+" L80 "+(top+14)+" M100 "+(top+26)+" L120 "+(top+12)+"' stroke='#7a5230' stroke-width='5' stroke-linecap='round'/>";
+ g+="<circle cx='100' cy='"+top+"' r='"+r+"' fill='#4f9a45'/><circle cx='"+(100-r*0.7)+"' cy='"+(top+8)+"' r='"+r*0.62+"' fill='#5fae45'/><circle cx='"+(100+r*0.7)+"' cy='"+(top+8)+"' r='"+r*0.62+"' fill='#5fae45'/>";
+ var dots=[[-18,-10],[12,-16],[24,4],[-26,10],[2,6],[-6,-24],[30,-8],[-32,-4]];
+ if(k>=4)dots.forEach(function(d,i){g+="<circle cx='"+(100+d[0]*r/34)+"' cy='"+(top+d[1]*r/34)+"' r='4' fill='"+(k===5&&i%2===0?"#e2463b":"#f6b8cf")+"'/>";});
+ return g+"</svg>";}
+/* Défi du jour : 3 missions, toujours les mêmes pour une même journée */
+var MIS={mem:"Trouve toutes les paires du Mémory",col:"Colorie une lettre",syl:"Réponds aux petits sons",pic:"Joue à Mots en images",mois:"Joue avec les mois de l'Hégire",sim:"Joue aux lettres jumelles",dic:"Joue à Écoute et écris"};
+function defiToday(){var keys=Object.keys(MIS),t=today(),a=[];for(var i=0;a.length<3;i++){var k=keys[(t*7+i*3+i*i)%keys.length];if(a.indexOf(k)<0)a.push(k);}return a;}
+function defiState(){var d=ls("sn-arp-kdefi")||{};if(d.t!==today())d={t:today(),done:[],bonus:0};return d;}
+function missionDone(k){var d=defiState();if(defiToday().indexOf(k)>=0&&d.done.indexOf(k)<0){d.done.push(k);if(d.done.length===3&&!d.bonus){d.bonus=1;var n=kidStars()+3;ls("sn-arp-kstars",n);}ls("sn-arp-kdefi",d);}}
+function kidHome(){TTL.textContent=T("Arabe pas à pas","Arapski korak po korak");var st=kidStars(),k=treeStage(st),nx=TREE[k+1],d=defiState(),mis=defiToday();
+ M.innerHTML="<div class='day' style='text-align:center'>"+treeSvg(k)+"<h3 style='margin:6px 0 0'>"+TREE[k][1]+" · "+st+" ⭐</h3><small class='note'>"+(nx?T("Encore ","Još ")+(nx[0]-st)+" ⭐ "+T("pour : ","do: ")+nx[1].toLowerCase():TREE[k][2])+"</small></div>"+
+ "<div class='card'><b>🎯 "+T("Défi du jour","Izazov dana")+"</b>"+(d.bonus?" <span class='chip'>"+T("réussi · +3 ⭐","uspjelo · +3 ⭐")+"</span>":"")+"<ul class='steps' style='margin:6px 0 0'>"+mis.map(function(m,i){var ok=d.done.indexOf(m)>=0;return "<li class='"+(ok?"ok":"")+"'><i>"+(ok?"✓":i+1)+"</i><div><button type='button' class='snd' data-kid='"+m+"' style='border:0;background:none;padding:0;text-align:start;font-weight:600'>"+MIS[m]+"</button></div></li>";}).join("")+"</ul><small class='note'>"+T("Les 3 missions faites : +3 étoiles.","Sve 3 misije: +3 zvjezdice.")+"</small></div>"+
+ "<div class='tiles kidt'>"+
+ "<button type='button' class='tile k1' data-kid='syl'><span class='emo ar' style='font-size:2.4rem'>بَ بِ بُ</span><b>"+T("Les petits sons","Mali glasovi")+"</b></button>"+
+ "<button type='button' class='tile k2' data-kid='lng'><span class='emo ar' style='font-size:2.4rem'>بَا بِي</span><b>"+T("Les sons longs","Dugi glasovi")+"</b></button>"+
+ "<button type='button' class='tile k3' data-kid='pic'><span class='emo'>🍎📖🏠</span><b>"+T("Mots en images","Riječi u slikama")+"</b></button>"+
+ "<button type='button' class='tile k4' data-kid='mem'><span class='emo'>🎴</span><b>"+T("Mémory des lettres","Memori slova")+"</b></button>"+
+ "<button type='button' class='tile k1' data-kid='col'><span class='emo ar' style='font-size:2.4rem;color:#e2463b'>ب</span><b>"+T("Colorier les lettres","Boji slova")+"</b></button>"+
+ "<button type='button' class='tile k2' data-kid='sim'><span class='emo ar' style='font-size:2.4rem'>ب ت ث</span><b>"+T("Lettres jumelles","Slična slova")+"</b></button>"+
+ "<button type='button' class='tile k3' data-kid='dic'><span class='emo'>🎧</span><b>"+T("Écoute et écris","Slušaj i piši")+"</b></button>"+
+ "<button type='button' class='tile k4' data-kid='mois'><span class='emo'>🌙</span><b>"+T("Mois de l'Hégire","Hidžretski mjeseci")+"</b></button>"+
+ "<button type='button' class='tile k1' data-kid='ecr'><span class='emo'>🪜</span><b>"+T("Écrire les lettres","Piši slova")+"</b></button></div>"+
+ "<p class='src'>"+T("Contenu écrit à faire vérifier par l'imam avant diffusion aux enfants.","Sadržaj treba provjeriti imam prije davanja djeci.")+"</p>";}
+/* Mémory : 6 paires lettre ↔ objet */
+var MEM=null;
+function memStart(){var p=pick(KL,6),c=[];p.forEach(function(x,i){c.push({id:i,t:"l",x:x});c.push({id:i,t:"w",x:x});});MEM={c:shuf(c),open:[],found:[],moves:0,lock:false};memDraw();}
+function memDraw(){var m=MEM;M.innerHTML="<div class='prog'><span>"+T("Trouve la lettre et l'objet qui commence par elle","Nađi slovo i predmet koji počinje njime")+"</span><span>"+m.found.length/2+" / 6</span></div><div class='memg'>"+m.c.map(function(c,i){var up=m.open.indexOf(i)>=0||m.found.indexOf(i)>=0;return "<button type='button' class='memc"+(up?" up":"")+(m.found.indexOf(i)>=0?" ok":"")+"' data-mc='"+i+"' aria-label='"+(up?(c.t==="l"?T("lettre ","slovo ")+c.x[0]:c.x[3]):T("carte cachée","skrivena karta"))+"'>"+(up?(c.t==="l"?"<span class='ar' style='font-size:2.6rem'>"+c.x[0]+"</span>":"<span style='font-size:1.9rem'>"+c.x[2]+"</span><span class='ar' style='font-size:1.1rem'>"+c.x[1]+"</span>"):"<span style='font-size:1.6rem'>✦</span>")+"</button>";}).join("")+"</div><p class='note' style='text-align:center'>"+T("Coups : ","Potezi: ")+m.moves+"</p>";}
+function memTap(i){var m=MEM;if(!m||m.lock||m.open.indexOf(i)>=0||m.found.indexOf(i)>=0)return;m.open.push(i);if(m.open.length===2){m.moves++;var a=m.c[m.open[0]],b=m.c[m.open[1]];if(a.id===b.id&&a.t!==b.t){m.found=m.found.concat(m.open);m.open=[];kidStar();try{say(a.x[1]);}catch(e){}}else{m.lock=true;setTimeout(function(){m.open=[];m.lock=false;memDraw();},900);}}
+ memDraw();if(m.found.length===12){missionDone("mem");setTimeout(function(){M.innerHTML="<div class='card q'><div style='font-size:2.6rem'>🎴⭐</div><h2>"+T("Bravo !","Bravo!")+"</h2><p>"+T("Toutes les paires en ","Svi parovi u ")+m.moves+T(" coups. Tu as gagné 6 ⭐."," poteza. Osvojio si 6 ⭐.")+"</p><button type='button' class='pri' data-kid='mem'>"+T("Rejouer","Igraj ponovo")+"</button> <button type='button' data-khome='1'>"+T("Retour","Nazad")+"</button></div>";MEM=null;},700);}}
+/* Colorier une lettre : la couleur ne sort pas de la lettre */
+var COL=null,COLS=["#e2463b","#f39c12","#f6d33c","#4caf50","#2e86de","#8e44ad","#ec6fa8","#6d4c41"];
+function colStart(x){x=x||KL[Math.floor(Math.random()*KL.length)];COL={x:x,c:COLS[0]};
+ M.innerHTML="<div class='card' style='text-align:center'><div class='row' style='justify-content:center;margin:0'><span class='ar' style='font-size:2rem'>"+x[0]+"</span><span>"+T("comme","kao")+"</span><span style='font-size:1.8rem'>"+x[2]+"</span><span class='ar' style='font-size:1.5rem'>"+x[1]+"</span></div>"+
+ "<canvas id='colc' width='600' height='600' style='width:min(100%,340px);aspect-ratio:1;touch-action:none;border-radius:16px;background:#fffdf6;border:2px dashed #CFC6B0'></canvas>"+
+ "<div class='row' style='justify-content:center'>"+COLS.map(function(c,i){return "<button type='button' data-colc='"+c+"' aria-label='"+T("couleur ","boja ")+(i+1)+"' style='width:42px;height:42px;min-height:0;border-radius:50%;background:"+c+";border:3px solid "+(i?"transparent":"#12302a")+"'></button>";}).join("")+"</div>"+
+ "<div class='row' style='justify-content:center'><button type='button' data-colx='new'>🔄 "+T("Autre lettre","Drugo slovo")+"</button><button type='button' class='pri' data-colx='done'>✓ "+T("J'ai fini","Gotovo")+"</button></div><div id='fb'></div></div>";
+ var c=document.getElementById("colc"),ctx=c.getContext("2d"),W=c.width,mk=document.createElement("canvas"),pt=document.createElement("canvas");mk.width=pt.width=W;mk.height=pt.height=W;
+ var mx=mk.getContext("2d");mx.fillStyle="#000";mx.textAlign="center";mx.textBaseline="middle";mx.direction="rtl";var fs=W*0.78;mx.font=fs+"px Amiri,'Noto Naskh Arabic',serif";var wd=mx.measureText(x[0]).width;if(wd>W*0.86){fs*=W*0.86/wd;mx.font=fs+"px Amiri,'Noto Naskh Arabic',serif";}mx.fillText(x[0],W/2,W*0.46);
+ var px=pt.getContext("2d");COL.mk=mk;COL.pt=pt;
+ function render(){ctx.clearRect(0,0,W,W);ctx.drawImage(mk,0,0);ctx.globalCompositeOperation="source-in";ctx.fillStyle="#efe9dc";ctx.fillRect(0,0,W,W);ctx.globalCompositeOperation="source-over";ctx.drawImage(pt,0,0);
+  ctx.save();ctx.strokeStyle="#3a3a3a";ctx.lineWidth=3;ctx.font=mx.font;ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";ctx.strokeText(x[0],W/2,W*0.46);ctx.restore();}
+ COL.render=render;render();var down=false,last=null;
+ function pos(e){var r=c.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height];}
+ function dot(a,b){px.globalCompositeOperation="source-over";px.strokeStyle=COL.c;px.lineWidth=W*0.07;px.lineCap="round";px.beginPath();px.moveTo(a[0],a[1]);px.lineTo(b[0],b[1]);px.stroke();px.globalCompositeOperation="destination-in";px.drawImage(mk,0,0);render();}
+ c.addEventListener("pointerdown",function(e){e.preventDefault();down=true;last=pos(e);dot(last,last);try{c.setPointerCapture(e.pointerId);}catch(_){}});
+ c.addEventListener("pointermove",function(e){if(!down)return;var p=pos(e);dot(last,p);last=p;});
+ ["pointerup","pointercancel"].forEach(function(n){c.addEventListener(n,function(){down=false;});});}
+function colCover(){var m=COL.mk.getContext("2d").getImageData(0,0,COL.mk.width,COL.mk.width).data,p=COL.pt.getContext("2d").getImageData(0,0,COL.pt.width,COL.pt.width).data,a=0,b=0;for(var i=3;i<m.length;i+=16){if(m[i]>100){a++;if(p[i]>100)b++;}}return a?b/a:0;}
+/* Mois de l'Hégire : découvrir puis petit quiz */
+function moisHome(){TTL.textContent=T("Mois de l'Hégire","Hidžretski mjeseci");var h=hijriNow();
+ M.innerHTML=(h&&h.m>=1&&h.m<=12?"<div class='day' style='text-align:center'><small class='note'>"+T("Aujourd'hui, nous sommes en","Danas smo u mjesecu")+"</small><div class='ar' style='font-size:2.2rem'>"+HM[h.m-1][0]+"</div><b>"+HM[h.m-1][1]+"</b> · "+T("année ","godina ")+h.y+T(" de l'Hégire"," po Hidžri")+"</div>":"")+
+ "<button type='button' class='pri' data-mq='1' style='width:100%;margin:8px 0'>"+T("Jouer : 5 questions","Igraj: 5 pitanja")+"</button>"+
+ HM.map(function(m,i){return "<div class='ex'><span><b>"+(i+1)+". "+m[1]+"</b><br><small class='note'>"+esc(m[2])+"</small></span><span class='ar'>"+m[0]+"</span></div>";}).join("")+
+ "<p class='src'>"+T("Calendrier hégirien (Umm al-Qurâ) donné par le téléphone : le début réel du mois dépend de l'observation du croissant. Textes à faire vérifier par l'imam.","Hidžretski kalendar (Umm al-Kura) iz telefona: stvarni početak mjeseca zavisi od viđenja mladog mjeseca. Neka provjeri imam.")+"</p>";}
+function qMois(){var Q=[];
+ var ram={q:"Dans quel mois jeûne-t-on ?",a:8},hajj={q:"Quel est le mois du pèlerinage ?",a:11},fitr={q:"L'Aïd al-Fiṭr est le 1er jour de quel mois ?",a:9},first={q:"Quel est le 1er mois de l'année de l'Hégire ?",a:0};
+ [ram,hajj,fitr,first].forEach(function(o){Q.push(o);});
+ for(var i=0;i<3;i++){var k=Math.floor(Math.random()*11);Q.push({q:"Quel mois vient après "+HM[k][1]+" ?",a:k+1});}
+ return pick(Q,5).map(function(o){var others=pick(HM.map(function(_,i){return i;}).filter(function(i){return i!==o.a;}),2);var opts=shuf([o.a].concat(others));
+  return {k:"mois:"+o.a,show:"<div style='font-size:1.15rem;font-weight:700'>"+esc(o.q)+"</div>",hint:"",opts:opts.map(function(i){return HM[i][1];}),ans:opts.indexOf(o.a),fb:"<span class='ar' style='font-size:1.5rem'>"+HM[o.a][0]+"</span> · "+HM[o.a][1]};});}
+function kidGo(a){var title={syl:T("Les petits sons","Mali glasovi"),lng:T("Les sons longs","Dugi glasovi"),pic:T("Mots en images","Riječi u slikama"),sim:T("Lettres jumelles","Slična slova"),dic:T("Écoute et écris","Slušaj i piši"),mois:T("Mois de l'Hégire","Hidžretski mjeseci")}[a];
+ if(a==="ecr"){location.href="arabe.html?pas=next&kid=1";return;}
+ var fin=function(){missionDone(a);STACK=[home];home();window.scrollTo(0,0);};
+ if(a==="mem"){go(function(){TTL.textContent=T("Mémory des lettres","Memori slova");memStart();});return;}
+ if(a==="col"){go(function(){TTL.textContent=T("Colorier les lettres","Boji slova");colStart();});return;}
+ if(a==="mois"){go(moisHome);return;}
+ go(function(){if(a==="syl")runQuiz(title,qSyl(5,false),fin);else if(a==="lng")runQuiz(title,qSyl(5,true),fin);else if(a==="pic")runQuiz(title,qKidPic(5),fin);else if(a==="sim")runQuiz(title,qSim(Math.floor(Math.random()*SIM.length),5),fin);
+  else dictee(pick(KW.filter(function(w){return strip(w[0]).length<=4;}),4).map(function(w){return {k:"k"+w[0],ar:w[0],tr:w[1],fr:w[3]+" "+w[2],bs:w[3]+" "+w[2]};}),title,fin);});}
+if(KID){document.documentElement.classList.add("kid");NOSRS=true;}
+
+/* ---------- Clics ---------- */
+M.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var a;
+ if((a=b.getAttribute("data-say"))){if(!say(a)){b.textContent=T("Voix indisponible","Glas nije dostupan");}return;}
+ if((a=b.getAttribute("data-o"))!==null){answer(+a);return;}
+ if(b.hasAttribute("data-next")){Q.i++;drawQ();return;}
+ if(b.hasAttribute("data-fin")){var f=Q&&Q.fin;Q=null;if(f)f();else back();return;}
+ if((a=b.getAttribute("data-day"))){startDay(+a);return;}
+ if((a=b.getAttribute("data-test"))!==null){if(a==="1"){go(testStart);}else{ls("sn-arp-test",{lvl:0,start:1,skip:1});home();}return;}
+ if((a=b.getAttribute("data-sim"))!==null){var si=+a;go(function(){simLesson(si,null);});return;}
+ if((a=b.getAttribute("data-simq"))!==null){var sd=SDONE;runQuiz(T("Lettres jumelles","Slična slova"),qSim(+a,6),sd);return;}
+ if((a=b.getAttribute("data-ecr"))!==null){var ed=ECRDONE;ECRDONE=null;if(ed){ed();}if(a==="1"){openEcr();}return;}
+ if((a=b.getAttribute("data-kid"))){kidGo(a);return;}
+ if((a=b.getAttribute("data-mc"))!==null){memTap(+a);return;}
+ if(b.hasAttribute("data-khome")){STACK=[home];home();window.scrollTo(0,0);return;}
+ if((a=b.getAttribute("data-colc"))){COL.c=a;M.querySelectorAll("[data-colc]").forEach(function(x){x.style.borderColor=x===b?"#12302a":"transparent";});return;}
+ if((a=b.getAttribute("data-colx"))){if(a==="new"){colStart();return;}var cv=colCover(),fb=M.querySelector("#fb");if(cv>=0.6){if(!COL.done){COL.done=1;kidStar();kidStar();missionDone("col");}fb.className="fb ok";fb.innerHTML="⭐⭐ "+T("Magnifique ! Tu as gagné 2 étoiles.","Prekrasno! Osvojio si 2 zvjezdice.")+"<div class='row' style='justify-content:flex-end;margin-bottom:0'><button type='button' data-colx='new'>"+T("Une autre","Još jedno")+"</button> <button type='button' class='pri' data-khome='1'>"+T("Retour","Nazad")+"</button></div>";}else{fb.className="fb idk2";fb.innerHTML=T("Continue : la lettre est coloriée à ","Nastavi: slovo je obojeno ")+Math.round(cv*100)+" %. "+T("Il faut au moins 60 %.","Treba najmanje 60 %.");}return;}
+ if(b.hasAttribute("data-mq")){runQuiz(T("Mois de l'Hégire","Hidžretski mjeseci"),qMois(),function(){missionDone("mois");STACK=[home];home();window.scrollTo(0,0);});return;}
+ if(b.hasAttribute("data-home")){STACK=[home];home();return;}
+ if((a=b.getAttribute("data-sec"))){if(a==="ecr"){openEcr();return;}go({lec:lecHome,voc:vocHome,dic:dicHome,gram:gramHome,form:formHome,sim:simHome,rev:function(){revHome(null);}}[a]);return;}
+ if((a=b.getAttribute("data-lec"))!==null){var lv=+a;go(function(){runQuiz(T(LEC[lv].t[0],LEC[lv].t[1]),qLec(lv,6),null);});return;}
+ if((a=b.getAttribute("data-th"))){var id=a;go(function(){vocTheme(id);});return;}
+ if((a=b.getAttribute("data-cards"))){var th=VOC.filter(function(x){return x.id===a;})[0],ws=ALLW.filter(function(w){return w.th===a;}),ta=a;cards(ws,T(th.t[0],th.t[1]),function(){vocTheme(ta);});return;}
+ if((a=b.getAttribute("data-vq"))){var th2=VOC.filter(function(x){return x.id===a;})[0];var tb=a;runQuiz(T(th2.t[0],th2.t[1]),qVoc(pick(ALLW.filter(function(w){return w.th===tb;}),6)),function(){vocTheme(tb);});return;}
+ if(b.hasAttribute("data-flip")){CARD.show=!CARD.show;drawCard();if(CARD&&CARD.show)say(CARD.w[CARD.i].ar);return;}
+ if((a=b.getAttribute("data-know"))!==null){var w=CARD.w[CARD.i],kn=ls("sn-arp-known")||{};if(a==="1"){kn[w.k]=1;delErr("w:"+w.k);}else{delete kn[w.k];addErr("w:"+w.k);}ls("sn-arp-known",kn);CARD.i++;CARD.show=false;drawCard();return;}
+ if((a=b.getAttribute("data-dic"))){var t=a;go(function(){dictee(dicWords(t,5),T("Dictée","Diktat"),null);});return;}
+ if((a=b.getAttribute("data-lt"))!==null){if(DIC.cur.length<DIC.target.length+2){DIC.cur.push(+a);rDic();}return;}
+ if((a=b.getAttribute("data-dx"))){if(a==="undo"){DIC.cur.pop();rDic();}else if(a==="chk"){dicCheck(false);}else if(a==="idk"){dicCheck(true);}else if(a==="next"){DIC.i++;drawDic();}return;}
+ if((a=b.getAttribute("data-gr"))!==null){var gi=+a;go(function(){gramLesson(gi,null);});return;}
+ if((a=b.getAttribute("data-gq"))!==null){var dn=GDONE;runQuiz(T(GR[+a].t,GR[+a].bs),qGram(GR[+a]),dn);return;}
+ if((a=b.getAttribute("data-fo"))!==null){var fi=+a;FSEL=null;go(function(){formView(fi,null);});return;}
+ if((a=b.getAttribute("data-ww"))){var p=a.split(":");FSEL.v=+p[0];FSEL.w=+p[1];formView(FSEL.f,FSEL.done);var el=M.querySelector(".wsel");if(el)el.scrollIntoView({block:"nearest"});return;}
+ if(b.hasAttribute("data-fdone")){var fd=FSEL.done;FSEL=null;fd();return;}
+ if(b.hasAttribute("data-skip")){var r=RDONE;RDONE=null;r&&r();return;}
+});
+
+/* Démarrage : ?s=lec|voc|dic|gram|form|rev ouvre directement une section */
+STACK=[home];home();
+(function(){var m=location.search.match(/[?&]s=(lec|voc|dic|gram|form|rev|day|sim)/);if(!m)return;if(m[1]==="day"){startDay(curDay());return;}var f={lec:lecHome,voc:vocHome,dic:dicHome,gram:gramHome,form:formHome,sim:simHome,rev:function(){revHome(null);}}[m[1]];go(f);})();
+})();
+</script>
+</body></html>
